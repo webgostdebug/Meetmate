@@ -1,0 +1,457 @@
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { MapPin, Plus, Bookmark, Flame, ThumbsDown, Heart, RotateCcw, Trash2, Search, ExternalLink } from 'lucide-react'
+import PageHeader from '../components/PageHeader'
+import Modal from '../components/Modal'
+import FormField from '../components/FormField'
+import { api, errorInfo } from '../services/api'
+import { useAuth } from '../context/AuthContext'
+import { launchConfetti } from '../utils/confetti'
+
+const initialForm = { name: '', address: '', estimatedCost: '', category: 'other', groupId: '', latitude: '', longitude: '', tags: [] }
+const PLACE_TAGS = [
+  ['veg_friendly', '🥗 Veg friendly'],
+  ['alcohol_free', '🧃 Alcohol free'],
+  ['wheelchair_accessible', '♿ Wheelchair access'],
+  ['serves_alcohol', '🍺 Serves alcohol'],
+  ['non_veg_only', '🍖 Non-veg only'],
+  ['halal_friendly', '🌙 Halal friendly'],
+  ['pet_friendly', '🐾 Pet friendly'],
+]
+const categoryEmoji = { food: '🍜', outdoors: '🏕️', entertainment: '🎬', culture: '🏛️', shopping: '🛍️', other: '📍' }
+
+export default function Discover() {
+  const { user } = useAuth()
+  const [places, setPlaces] = useState([])
+  const [groups, setGroups] = useState([])
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('')
+  const [maxCost, setMaxCost] = useState('')
+  const [radiusKm, setRadiusKm] = useState('')
+  const [location, setLocation] = useState(null)
+  const [savedOnly, setSavedOnly] = useState(false)
+  const [hideClashes, setHideClashes] = useState(false)
+  const [mode, setMode] = useState('grid') // 'grid' | 'swipe'
+  const [deckIndex, setDeckIndex] = useState(0)
+  const [swipeDir, setSwipeDir] = useState(null) // 'left' | 'right' | null
+  const [matchBanner, setMatchBanner] = useState(null)
+  const [googleQuery, setGoogleQuery] = useState('')
+  const [googleResults, setGoogleResults] = useState([])
+  const [googleConfigured, setGoogleConfigured] = useState(true)
+  const [googleSearching, setGoogleSearching] = useState(false)
+  const [targetGroupId, setTargetGroupId] = useState('')
+  const [open, setOpen] = useState(false)
+  const [form, setForm] = useState(initialForm)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  const loadPlaces = useCallback(async () => {
+    try {
+      const { data } = await api.get('/places', { params: {
+        search: query || undefined,
+        category: category || undefined,
+        maxCost: maxCost || undefined,
+        savedOnly: savedOnly || undefined,
+        ...(location ? { latitude: location.latitude, longitude: location.longitude, radiusKm: radiusKm || undefined } : {}),
+      } })
+      setPlaces(data.places)
+    } catch (err) {
+      setError(errorInfo(err).message)
+    } finally {
+      setLoading(false)
+    }
+  }, [query, category, maxCost, location, radiusKm, savedOnly])
+
+  useEffect(() => {
+    api.get('/groups').then(({ data }) => {
+      setGroups(data.groups)
+      if (data.groups[0]) setTargetGroupId(data.groups[0].id)
+    }).catch((err) => setError(errorInfo(err).message))
+  }, [])
+  useEffect(() => {
+    let active = true
+    api.get('/places', { params: {
+      search: query || undefined,
+      category: category || undefined,
+      maxCost: maxCost || undefined,
+      savedOnly: savedOnly || undefined,
+      ...(location ? { latitude: location.latitude, longitude: location.longitude, radiusKm: radiusKm || undefined } : {}),
+    } })
+      .then(({ data }) => { if (active) setPlaces(data.places) })
+      .catch((err) => { if (active) setError(errorInfo(err).message) })
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
+  }, [query, category, maxCost, location, radiusKm, savedOnly])
+
+  const add = async (event) => {
+    event.preventDefault()
+    setSaving(true); setError('')
+    try {
+      const payload = {
+        name: form.name,
+        address: form.address,
+        estimatedCost: form.estimatedCost ? Number(form.estimatedCost) : null,
+        category: form.category,
+        latitude: form.latitude ? Number(form.latitude) : null,
+        longitude: form.longitude ? Number(form.longitude) : null,
+        tags: form.tags,
+      }
+      await api.post(`/groups/${form.groupId}/places`, payload)
+      setForm(initialForm); setOpen(false); await loadPlaces()
+    } catch (err) {
+      setError(errorInfo(err).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const toggleSaved = async (place) => {
+    setError('')
+    try {
+      await api.put(`/places/${place.id}/saved`, { saved: !place.saved })
+      await loadPlaces()
+    } catch (err) {
+      setError(errorInfo(err).message)
+    }
+  }
+
+  const searchGoogle = async (event) => {
+    event.preventDefault()
+    if (!googleQuery.trim()) return
+    setGoogleSearching(true); setError('')
+    try {
+      const { data } = await api.get('/places/google', {
+        params: {
+          query: googleQuery.trim(),
+          ...(location ? { latitude: location.latitude, longitude: location.longitude } : {}),
+        },
+      })
+      setGoogleConfigured(Boolean(data.configured))
+      setGoogleResults(data.places ?? [])
+    } catch (err) {
+      setError(errorInfo(err).message)
+    } finally {
+      setGoogleSearching(false)
+    }
+  }
+
+  const importGooglePlace = async (gp) => {
+    if (!targetGroupId) return
+    setSaving(true); setError('')
+    try {
+      await api.post(`/groups/${targetGroupId}/places`, {
+        name: gp.name,
+        address: gp.address,
+        latitude: gp.lat,
+        longitude: gp.lng,
+        estimatedCost: gp.estimatedCost,
+        category: gp.placeCategory || 'other',
+      })
+      setGoogleResults((prev) => prev.filter((x) => x.id !== gp.id))
+      launchConfetti(24)
+      await loadPlaces()
+    } catch (err) {
+      setError(errorInfo(err).message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const deletePlace = async (place) => {
+    if (!window.confirm(`Delete "${place.name}"?`)) return
+    setError('')
+    try {
+      await api.delete(`/places/${place.id}`)
+      setPlaces((prev) => prev.filter((p) => p.id !== place.id))
+    } catch (err) {
+      setError(errorInfo(err).message)
+    }
+  }
+
+  const swipe = async (place, liked) => {
+    setError(''); setMatchBanner(null)
+    if (mode === 'swipe') setSwipeDir(liked ? 'right' : 'left')
+    try {
+      const { data } = await api.put(`/places/${place.id}/swipe`, { liked })
+      setPlaces((prev) => prev.map((p) => (p.id === place.id ? { ...p, mySwipe: liked, likesCount: data.likesCount, isSquadMatch: data.isSquadMatch } : p)))
+      if (data.isSquadMatch) {
+        launchConfetti(40)
+        setMatchBanner({ name: place.name, likesCount: data.likesCount })
+      }
+      if (mode === 'swipe') {
+        window.setTimeout(() => {
+          setSwipeDir(null)
+          setDeckIndex((idx) => idx + 1)
+        }, 220)
+      } else {
+        setDeckIndex((idx) => idx + 1)
+      }
+    } catch (err) {
+      setSwipeDir(null)
+      setError(errorInfo(err).message)
+    }
+  }
+
+  const useNearby = () => {
+    if (!navigator.geolocation) {
+      setError('This browser does not support location access.')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => { setLocation({ latitude: coords.latitude, longitude: coords.longitude }); setError('') },
+      () => setError('Could not access your location. You can still search by name, category, or budget.'),
+      { timeout: 10000 },
+    )
+  }
+
+  const visiblePlaces = useMemo(
+    () => (hideClashes ? places.filter((p) => !(p.clashWarnings?.length)) : places),
+    [places, hideClashes],
+  )
+  const deckCard = visiblePlaces[deckIndex] || null
+  const squadMatches = useMemo(() => visiblePlaces.filter((p) => p.isSquadMatch), [visiblePlaces])
+
+  return (
+    <>
+      <PageHeader emoji="🧭" title="Discover" subtitle="Swipe on places with your squad or filter the full list."
+        action={
+          <div className="flex flex-wrap gap-2">
+            <div className="inline-flex rounded-full border-2 border-brand-100 bg-white p-1">
+              <button type="button" onClick={() => setMode('grid')} className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold ${mode === 'grid' ? 'bg-brand-600 text-white' : 'text-slate-600'}`}>Grid</button>
+              <button type="button" onClick={() => { setMode('swipe'); setDeckIndex(0) }} className={`rounded-full px-3.5 py-1.5 text-xs font-extrabold ${mode === 'swipe' ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-white' : 'text-slate-600'}`}>🔥 Swipe Deck</button>
+            </div>
+            <button className="btn-primary" onClick={() => setOpen(true)} disabled={!groups.length}><Plus className="h-4 w-4" /> Add place</button>
+          </div>
+        } />
+
+      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+
+      {/* Live Google Places Search */}
+      <section className="sticker-card mb-5">
+        <form onSubmit={searchGoogle} className="flex flex-wrap items-center gap-2">
+          <div className="relative flex-1 min-w-[220px]">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              className="input pl-10"
+              placeholder="Search Google Places directly (e.g. board game cafe, bowling, biryani)..."
+              value={googleQuery}
+              onChange={(e) => setGoogleQuery(e.target.value)}
+              aria-label="Search Google Places"
+            />
+          </div>
+          {groups.length > 0 && (
+            <select aria-label="Target group for import" className="input w-auto text-xs" value={targetGroupId} onChange={(e) => setTargetGroupId(e.target.value)}>
+              {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
+            </select>
+          )}
+          <button type="submit" className="btn-primary text-xs" disabled={googleSearching || !googleQuery.trim()}>
+            {googleSearching ? 'Searching...' : 'Search Google'}
+          </button>
+        </form>
+        {!googleConfigured && (
+          <p className="mt-2 rounded-2xl bg-sunny/60 px-3 py-2 text-xs font-bold text-amber-950">
+            🔑 Add <code className="rounded bg-white/80 px-1">GOOGLE_MAPS_API_KEY</code> in <code className="rounded bg-white/80 px-1">backend/.env</code> to enable live Google Places search.
+          </p>
+        )}
+        {googleResults.length > 0 && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {googleResults.slice(0, 6).map((gp) => (
+              <div key={gp.id} className="rounded-2xl border-2 border-brand-100 bg-brand-50/40 p-3 text-sm">
+                <div className="flex items-start justify-between gap-2">
+                  <span className="font-black text-slate-900">{gp.emoji} {gp.name}</span>
+                  {gp.rating != null && <span className="shrink-0 rounded-full bg-sunny/80 px-2 py-0.5 text-[11px] font-black text-amber-900">⭐ {gp.rating}</span>}
+                </div>
+                <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{gp.address}</p>
+                <div className="mt-2 flex items-center justify-between gap-2">
+                  {gp.googleMapsUri ? (
+                    <a href={gp.googleMapsUri} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
+                      Maps <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : <span />}
+                  <button type="button" disabled={saving || !targetGroupId} onClick={() => importGooglePlace(gp)} className="btn-secondary px-3 py-1 text-xs">
+                    ＋ Add to group
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {matchBanner && (
+        <div className="animate-pop mb-5 flex items-center justify-between gap-3 rounded-3xl border-2 border-rose-300 bg-gradient-to-r from-peach/80 to-sunny/80 px-5 py-3.5 shadow-md">
+          <div>
+            <p className="text-xs font-black uppercase tracking-wider text-rose-800">🎉 It&apos;s a Squad Match!</p>
+            <p className="font-black text-slate-900">{matchBanner.name} has {matchBanner.likesCount} squad likes!</p>
+          </div>
+          <button type="button" onClick={() => setMatchBanner(null)} className="text-xs font-black text-slate-600">Dismiss</button>
+        </div>
+      )}
+
+      {squadMatches.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl border-2 border-white bg-white/80 px-4 py-2.5 shadow-sm">
+          <span className="inline-flex items-center gap-1 text-xs font-black uppercase tracking-wide text-rose-600"><Flame className="h-4 w-4" /> Squad Matches:</span>
+          {squadMatches.map((m) => (
+            <span key={m.id} className="rounded-full bg-peach/70 px-3 py-1 text-xs font-extrabold text-rose-900">
+              {categoryEmoji[m.category] || '📍'} {m.name} ({m.likesCount}❤️)
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <input className="input" placeholder="Search places..." value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Search places" />
+        <select className="input" aria-label="Filter by category" value={category} onChange={(event) => setCategory(event.target.value)}>
+          <option value="">All categories</option>{['food', 'outdoors', 'entertainment', 'culture', 'shopping', 'other'].map((value) => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}
+        </select>
+        <input className="input" type="number" min="0" placeholder="Max budget (₹)" value={maxCost} onChange={(event) => setMaxCost(event.target.value)} aria-label="Maximum budget" />
+      </div>
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <button className="btn-secondary" onClick={useNearby}>{location ? '📍 Location enabled' : '📍 Find near me'}</button>
+        <select className="input w-auto" aria-label="Distance radius" value={radiusKm} disabled={!location} onChange={(event) => setRadiusKm(event.target.value)}>
+          <option value="">Any distance</option><option value="10">Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option>
+        </select>
+        <button className={`btn-secondary ${savedOnly ? 'border-brand-600 bg-brand-50' : ''}`} aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>🔖 Saved places</button>
+        <button className={`btn-secondary ${hideClashes ? 'border-brand-600 bg-brand-50' : ''}`} aria-pressed={hideClashes} onClick={() => setHideClashes(!hideClashes)}>🛡️ Hide dealbreaker clashes</button>
+      </div>
+
+      {loading ? <p className="text-sm font-bold text-slate-500">Loading places...</p> : !visiblePlaces.length ? (
+        <div className="card text-sm text-slate-500">No matching places yet. Add a suggestion for one of your groups.</div>
+      ) : mode === 'swipe' ? (
+        <div className="mx-auto max-w-md py-4">
+          {deckCard ? (
+            <div
+              key={deckCard.id}
+              className={`sticker-card animate-pop relative overflow-hidden p-6 transition-all duration-200 ease-out ${
+                swipeDir === 'right'
+                  ? 'translate-x-24 rotate-12 opacity-0'
+                  : swipeDir === 'left'
+                    ? '-translate-x-24 -rotate-12 opacity-0'
+                    : ''
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="rounded-full bg-brand-50 px-3 py-1 text-xs font-extrabold text-brand-700">{deckCard.group.name}</span>
+                <span className="text-xs font-black text-slate-400">{deckIndex + 1} / {visiblePlaces.length}</span>
+              </div>
+              <div className="my-5 flex h-28 items-center justify-center rounded-3xl bg-gradient-to-br from-brand-100 via-sunny/60 to-peach/60 text-6xl shadow-inner">
+                {categoryEmoji[deckCard.category] || '📍'}
+              </div>
+              <h2 className="text-2xl font-black text-slate-900">{deckCard.name}</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-500">{deckCard.address || 'Address not provided'}</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-xs font-extrabold">
+                <span className="rounded-full bg-sunny/70 px-3 py-1 text-amber-900">{deckCard.estimatedCost == null ? 'Budget TBD' : `Est. ₹${deckCard.estimatedCost}`}</span>
+                <span className="rounded-full bg-mint/70 px-3 py-1 text-emerald-900 capitalize">{deckCard.category}</span>
+                {deckCard.likesCount > 0 && <span className="rounded-full bg-peach/80 px-3 py-1 text-rose-900">❤️ {deckCard.likesCount} squad likes</span>}
+              </div>
+              <p className="mt-3 text-xs font-semibold text-slate-400">Suggested by {deckCard.user.name}</p>
+
+              <div className="mt-6 grid grid-cols-2 gap-3">
+                <button type="button" onClick={() => swipe(deckCard, false)} className="btn-squishy border-slate-200 bg-slate-50 py-3.5 text-slate-700 hover:bg-slate-100">
+                  <ThumbsDown className="h-5 w-5" /> Pass
+                </button>
+                <button type="button" onClick={() => swipe(deckCard, true)} className="btn-squishy border-rose-600 bg-gradient-to-r from-rose-500 to-pink-500 py-3.5 text-white shadow-md">
+                  <Heart className="h-5 w-5 fill-current" /> Vibe!
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="sticker-card py-10 text-center">
+              <p className="text-4xl">🏁</p>
+              <h2 className="mt-2 text-xl font-black text-slate-900">You swiped through every spot!</h2>
+              <p className="mt-1 text-sm font-semibold text-slate-500">Check out your Squad Matches above or reshuffle the deck.</p>
+              <button type="button" onClick={() => setDeckIndex(0)} className="btn-primary mt-5"><RotateCcw className="h-4 w-4" /> Reshuffle deck</button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visiblePlaces.map((place, idx) => (
+            <div key={place.id} className="sticker-card animate-pop group transition hover:-translate-y-1 hover:shadow-xl" style={{ animationDelay: `${Math.min(idx, 8) * 45}ms` }}>
+              <div className="flex items-start justify-between">
+                <span className="emoji-wiggle flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 text-xl">
+                  {categoryEmoji[place.category] || <MapPin className="h-5 w-5 text-indigo-600" />}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  {place.isSquadMatch && (
+                    <span className="rubber-stamp border-rose-400 bg-peach/70 text-rose-900">❤️ Match</span>
+                  )}
+                  <button aria-label={place.saved ? 'Remove from saved places' : 'Save place'} aria-pressed={place.saved} onClick={() => toggleSaved(place)}
+                    className={`rounded-full p-2 ${place.saved ? 'bg-brand-100 text-brand-700' : 'bg-slate-100 text-slate-500'}`}><Bookmark className="h-4 w-4" /></button>
+                  {place.suggestedBy === user.id && (
+                    <button type="button" onClick={() => deletePlace(place)} aria-label={`Delete ${place.name}`} className="rounded-full p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
+                </div>
+              </div>
+              <h3 className="mt-3 font-black text-slate-900">{place.name}</h3>
+              <p className="text-sm text-slate-500">{place.address || 'No address provided'}</p>
+              <p className="mt-3 text-sm font-semibold text-slate-600">{place.estimatedCost == null ? 'Cost not set' : `Est. ₹${place.estimatedCost}`} · {place.category} · {place.group.name}</p>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {place.avgRating != null && (
+                  <span className="rounded-full bg-sunny/80 px-2.5 py-0.5 text-[11px] font-black text-amber-900">⭐ {place.avgRating} ({place.ratingCount})</span>
+                )}
+                {place.budgetComfort && (
+                  <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${place.budgetComfort.fitsAll ? 'bg-mint/70 text-emerald-900' : 'bg-amber-100 text-amber-900'}`}>
+                    {place.budgetComfort.fitsAll ? '✅ Fits everyone' : `⚠️ ${place.budgetComfort.stretchingCount} stretching`}
+                  </span>
+                )}
+                {place.clashWarnings?.map((w) => (
+                  <span key={w} className="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-extrabold text-rose-800">🚫 {w}</span>
+                ))}
+              </div>
+              {place.distanceKm != null && <p className="mt-1 text-xs text-slate-500">{place.distanceKm} km away</p>}
+              <div className="mt-3 flex items-center justify-between border-t border-brand-50 pt-3">
+                <p className="text-xs text-slate-500">By {place.user.name}</p>
+                <div className="flex items-center gap-1.5">
+                  <button type="button" onClick={() => swipe(place, false)} aria-label={`Pass ${place.name}`}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-extrabold ${place.mySwipe === false ? 'border-slate-400 bg-slate-200 text-slate-800' : 'border-slate-200 text-slate-500 hover:bg-slate-50'}`}>👎</button>
+                  <button type="button" onClick={() => swipe(place, true)} aria-label={`Like ${place.name}`}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-extrabold ${place.mySwipe === true ? 'border-rose-400 bg-peach text-rose-900' : 'border-slate-200 text-slate-600 hover:bg-rose-50'}`}>❤️ {place.likesCount || 0}</button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <Modal open={open} onClose={() => setOpen(false)} title="Add a place">
+        <form onSubmit={add} className="space-y-4">
+          <label className="block"><span className="label">Group</span><select className="input" required value={form.groupId} onChange={(event) => setForm({ ...form, groupId: event.target.value })}>
+            <option value="">Choose a group</option>{groups.map((group) => <option key={group.id} value={group.id}>{group.name}</option>)}
+          </select></label>
+          <FormField id="pname" label="Name" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
+          <FormField id="paddr" label="Address" value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} />
+          <label className="block"><span className="label">Category</span><select className="input" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })}>
+            {['food', 'outdoors', 'entertainment', 'culture', 'shopping', 'other'].map((value) => <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>)}
+          </select></label>
+          <FormField id="pcost" label="Estimated cost (₹)" type="number" min="0" value={form.estimatedCost} onChange={(event) => setForm({ ...form, estimatedCost: event.target.value })} />
+          <div className="grid grid-cols-2 gap-3">
+            <FormField id="plat" label="Latitude (optional)" type="number" step="any" value={form.latitude} onChange={(event) => setForm({ ...form, latitude: event.target.value })} />
+            <FormField id="plng" label="Longitude (optional)" type="number" step="any" value={form.longitude} onChange={(event) => setForm({ ...form, longitude: event.target.value })} />
+          </div>
+          <div>
+            <span className="label">Dietary &amp; access tags</span>
+            <div className="flex flex-wrap gap-1.5">
+              {PLACE_TAGS.map(([key, label]) => {
+                const active = form.tags.includes(key)
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setForm((f) => ({ ...f, tags: active ? f.tags.filter((t) => t !== key) : [...f.tags, key] }))}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-extrabold ${active ? 'border-brand-500 bg-brand-100 text-brand-900' : 'border-slate-200 bg-white text-slate-600'}`}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+          <button className="btn-primary w-full" disabled={saving || !groups.length}>{saving ? 'Adding...' : 'Add place'}</button>
+        </form>
+      </Modal>
+    </>
+  )
+}
