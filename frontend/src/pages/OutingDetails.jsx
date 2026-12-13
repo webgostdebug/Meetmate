@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
-import { CalendarDays, MapPin, Wallet, Flag, Check, Plus, Trash2, Sparkles, Camera, Star, Send, Share2, Download, Navigation } from 'lucide-react'
+import { CalendarDays, MapPin, Wallet, Flag, Trash2, Sparkles, Camera, Star, Send, Share2, Download, Navigation } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import Avatar from '../components/Avatar'
 import { api, errorInfo } from '../services/api'
@@ -20,14 +20,6 @@ const LIVE_CHIPS = [
   { key: 'LATE_10', label: '⏰ 10 min late' },
   { key: 'AT_SPOT', label: '📍 At the spot' },
   { key: 'NONE', label: 'Clear' },
-]
-const PACKING_PRESETS = [
-  { emoji: '🔊', label: 'Speaker' },
-  { emoji: '🃏', label: 'UNO cards' },
-  { emoji: '🔋', label: 'Power bank' },
-  { emoji: '🍿', label: 'Snacks' },
-  { emoji: '💧', label: 'Water' },
-  { emoji: '📸', label: 'Camera' },
 ]
 const CHAT_REACTIONS = ['👍', '😂', '🔥', '❤️', '🎉']
 
@@ -70,8 +62,6 @@ export default function OutingDetails() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
-  const [itemLabel, setItemLabel] = useState('')
-  const [itemEmoji, setItemEmoji] = useState('🎒')
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
   const [cardText, setCardText] = useState('')
@@ -167,44 +157,6 @@ export default function OutingDetails() {
       const { data } = await api.post(`/outings/${id}/reveal`)
       setOuting(data.outing)
       launchConfetti(48)
-    } catch (err) {
-      setError(errorInfo(err).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const addPacking = async (label, emoji = itemEmoji) => {
-    if (!label.trim()) return
-    setSaving(true); setError('')
-    try {
-      const { data } = await api.post(`/outings/${id}/packing`, { label: label.trim(), emoji })
-      setOuting(data.outing)
-      setItemLabel('')
-    } catch (err) {
-      setError(errorInfo(err).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const toggleClaim = async (itemId) => {
-    setSaving(true); setError('')
-    try {
-      const { data } = await api.put(`/outings/${id}/packing/${itemId}/claim`)
-      setOuting(data.outing)
-    } catch (err) {
-      setError(errorInfo(err).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const removeItem = async (itemId) => {
-    setSaving(true); setError('')
-    try {
-      const { data } = await api.delete(`/outings/${id}/packing/${itemId}`)
-      setOuting(data.outing)
     } catch (err) {
       setError(errorInfo(err).message)
     } finally {
@@ -492,49 +444,6 @@ export default function OutingDetails() {
         </div>
 
         <div className="space-y-6">
-          {/* Packing / Bring-List Bingo */}
-          <section className="sticker-card">
-            <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Bring-List Bingo</h2>
-            <p className="mt-0.5 text-xs font-medium text-[var(--ink-muted)]">Claim items so nobody brings three Bluetooth speakers and zero water.</p>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {PACKING_PRESETS.map((preset) => (
-                <button key={preset.label} type="button" disabled={saving} onClick={() => addPacking(preset.label, preset.emoji)}
-                  className="rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--primary-soft)]">
-                  + {preset.emoji} {preset.label}
-                </button>
-              ))}
-            </div>
-            <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); addPacking(itemLabel, itemEmoji) }}>
-              <select aria-label="Item emoji" className="input w-20 px-2 text-center" value={itemEmoji} onChange={(e) => setItemEmoji(e.target.value)}>
-                {['🎒', '🔊', '🃏', '🔋', '🍿', '💧', '📸', '🕶️', '🎸'].map((e) => <option key={e} value={e}>{e}</option>)}
-              </select>
-              <input className="input flex-1" placeholder="Add custom item..." value={itemLabel} onChange={(e) => setItemLabel(e.target.value)} />
-              <button type="submit" className="btn-primary px-4" disabled={saving || !itemLabel.trim()} aria-label="Add packing item"><Plus className="h-4 w-4" /></button>
-            </form>
-            <ul className="mt-4 space-y-2">
-              {outing.packingItems?.length ? outing.packingItems.map((item) => {
-                const claimedByMe = item.claimedById === user.id
-                const claimedByOther = item.claimedById && !claimedByMe
-                return (
-                  <li key={item.id} className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm ${item.claimedById ? 'border-[var(--success)]/40 bg-[var(--success-soft)]' : 'border-[var(--line)] bg-[var(--surface)]'}`}>
-                    <button type="button" disabled={saving || claimedByOther} onClick={() => toggleClaim(item.id)} className="flex flex-1 items-center gap-2 text-left font-semibold text-[var(--ink)] disabled:cursor-not-allowed">
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-lg border ${item.claimedById ? 'border-[var(--success)] bg-[var(--success)] text-white' : 'border-[var(--line)] bg-[var(--surface)]'}`}>
-                        {item.claimedById && <Check className="h-3.5 w-3.5" />}
-                      </span>
-                      <span>{item.emoji} {item.label}</span>
-                    </button>
-                    <div className="flex items-center gap-2">
-                      {item.claimedBy ? (
-                        <span className="rounded-full bg-[var(--surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--success)]">{claimedByMe ? 'You got it!' : item.claimedBy.name.split(' ')[0]}</span>
-                      ) : <span className="text-xs font-semibold text-[var(--primary)]">Tap to claim</span>}
-                      <button type="button" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.label}`} className="text-[var(--ink-muted)] hover:text-[var(--danger)]"><Trash2 className="h-4 w-4" /></button>
-                    </div>
-                  </li>
-                )
-              }) : <li className="rounded-xl bg-[var(--surface-2)] p-3 text-xs font-medium text-[var(--ink-muted)]">No items yet—tap a quick preset above!</li>}
-            </ul>
-          </section>
-
           {/* Group Chat-Lite */}
           <section className="sticker-card">
             <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Outing Mini-Thread</h2>
