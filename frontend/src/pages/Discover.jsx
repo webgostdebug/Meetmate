@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MapPin, Plus, Bookmark, Flame, ThumbsDown, Heart, RotateCcw, Trash2, Search, ExternalLink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import Modal from '../components/Modal'
@@ -6,6 +6,7 @@ import FormField from '../components/FormField'
 import { api, errorInfo } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import { launchConfetti } from '../utils/confetti'
+import { searchPhotonPlaces } from '../utils/overpass'
 
 const initialForm = { name: '', address: '', estimatedCost: '', category: 'other', groupId: '', latitude: '', longitude: '', tags: [] }
 const PLACE_TAGS = [
@@ -36,8 +37,10 @@ export default function Discover() {
   const [matchBanner, setMatchBanner] = useState(null)
   const [googleQuery, setGoogleQuery] = useState('')
   const [googleResults, setGoogleResults] = useState([])
-  const [googleConfigured, setGoogleConfigured] = useState(true)
+  const [osmSourceUsed, setOsmSourceUsed] = useState(false)
+  const [liveSearchNote, setLiveSearchNote] = useState('')
   const [googleSearching, setGoogleSearching] = useState(false)
+  const liveAbortRef = useRef(null)
   const [targetGroupId, setTargetGroupId] = useState('')
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState(initialForm)
@@ -115,24 +118,72 @@ export default function Discover() {
     }
   }
 
-  const searchGoogle = async (event) => {
-    event.preventDefault()
-    if (!googleQuery.trim()) return
-    setGoogleSearching(true); setError('')
+  const runLiveSearch = useCallback(async (rawQuery) => {
+    const trimmed = rawQuery.trim()
+    liveAbortRef.current?.abort()
+    if (trimmed.length < 3) {
+      setGoogleResults([])
+      setLiveSearchNote(trimmed.length > 0 ? 'Type at least 3 characters to search.' : '')
+      setGoogleSearching(false)
+      return
+    }
+
+    const ctrl = new AbortController()
+    liveAbortRef.current = ctrl
+    setGoogleSearching(true)
+    setLiveSearchNote('')
     try {
+      const center = location ? { lat: location.latitude, lng: location.longitude } : null
       const { data } = await api.get('/places/google', {
         params: {
-          query: googleQuery.trim(),
-          ...(location ? { latitude: location.latitude, longitude: location.longitude } : {}),
+          query: trimmed,
+          ...(center ? { latitude: center.lat, longitude: center.lng } : {}),
         },
+        signal: ctrl.signal,
       })
-      setGoogleConfigured(Boolean(data.configured))
-      setGoogleResults(data.places ?? [])
+      if (data.configured) {
+        setOsmSourceUsed(false)
+        const list = data.places ?? []
+        setGoogleResults(list)
+        if (!list.length) setLiveSearchNote('No places found for that search.')
+      } else {
+        setOsmSourceUsed(true)
+        const list = await searchPhotonPlaces(trimmed, center, ctrl.signal)
+        setGoogleResults(list)
+        if (!list.length) setLiveSearchNote('No places found for that search.')
+      }
     } catch (err) {
-      setError(errorInfo(err).message)
+      if (err.name !== 'CanceledError' && err.name !== 'AbortError') {
+        setLiveSearchNote(err.message || 'Search is busy, try again in a moment.')
+      }
     } finally {
+      if (liveAbortRef.current === ctrl) setGoogleSearching(false)
+    }
+  }, [location])
+
+  useEffect(() => {
+    const trimmed = googleQuery.trim()
+    if (trimmed.length < 3) return undefined
+    const timer = window.setTimeout(() => {
+      runLiveSearch(trimmed)
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [googleQuery, runLiveSearch])
+
+  const handleLiveQueryChange = (value) => {
+    setGoogleQuery(value)
+    const trimmed = value.trim()
+    if (trimmed.length < 3) {
+      liveAbortRef.current?.abort()
+      setGoogleResults([])
+      setLiveSearchNote(trimmed.length > 0 ? 'Type at least 3 characters to search.' : '')
       setGoogleSearching(false)
     }
+  }
+
+  const searchGoogle = (event) => {
+    event.preventDefault()
+    runLiveSearch(googleQuery)
   }
 
   const importGooglePlace = async (gp) => {
@@ -226,17 +277,17 @@ export default function Discover() {
 
       {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
 
-      {/* Live Google Places Search */}
+      {/* Live Places Search (Google if configured, otherwise Photon/OSM) */}
       <section className="sticker-card mb-5">
         <form onSubmit={searchGoogle} className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               className="input pl-10"
-              placeholder="Search Google Places directly (e.g. board game cafe, bowling, biryani)..."
+              placeholder="Search live places (min 3 chars, e.g. board game cafe, bowling, biryani)..."
               value={googleQuery}
-              onChange={(e) => setGoogleQuery(e.target.value)}
-              aria-label="Search Google Places"
+              onChange={(e) => handleLiveQueryChange(e.target.value)}
+              aria-label="Search live places"
             />
           </div>
           {groups.length > 0 && (
@@ -244,37 +295,40 @@ export default function Discover() {
               {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
             </select>
           )}
-          <button type="submit" className="btn-primary text-xs" disabled={googleSearching || !googleQuery.trim()}>
-            {googleSearching ? 'Searching...' : 'Search Google'}
+          <button type="submit" className="btn-primary text-xs" disabled={googleSearching || googleQuery.trim().length < 3}>
+            {googleSearching ? 'Searching...' : 'Search'}
           </button>
         </form>
-        {!googleConfigured && (
-          <p className="mt-2 rounded-xl bg-[var(--warning-soft)] px-3 py-2 text-xs font-medium text-[var(--warning)]">
-            Add <code className="rounded bg-[var(--surface)] px-1">GOOGLE_MAPS_API_KEY</code> in <code className="rounded bg-[var(--surface)] px-1">backend/.env</code> to enable live Google Places search.
-          </p>
+        {liveSearchNote && (
+          <p className="mt-2 text-xs font-medium text-[var(--ink-muted)]">{liveSearchNote}</p>
         )}
         {googleResults.length > 0 && (
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {googleResults.slice(0, 6).map((gp) => (
-              <div key={gp.id} className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-sm">
-                <div className="flex items-start justify-between gap-2">
-                  <span className="font-semibold text-[var(--ink)]">{gp.emoji} {gp.name}</span>
-                  {gp.rating != null && <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">⭐ {gp.rating}</span>}
+          <>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {googleResults.slice(0, 6).map((gp) => (
+                <div key={gp.id} className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-sm">
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-semibold text-[var(--ink)]">{gp.emoji} {gp.name}</span>
+                    {gp.rating != null && <span className="shrink-0 rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">⭐ {gp.rating}</span>}
+                  </div>
+                  <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-muted)]">{gp.address}</p>
+                  <div className="mt-2 flex items-center justify-between gap-2">
+                    {gp.googleMapsUri ? (
+                      <a href={gp.googleMapsUri} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline">
+                        Maps <ExternalLink className="h-3 w-3" />
+                      </a>
+                    ) : <span />}
+                    <button type="button" disabled={saving || !targetGroupId} onClick={() => importGooglePlace(gp)} className="btn-secondary px-3 py-1 text-xs">
+                      + Add to group
+                    </button>
+                  </div>
                 </div>
-                <p className="mt-0.5 line-clamp-1 text-xs text-[var(--ink-muted)]">{gp.address}</p>
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  {gp.googleMapsUri ? (
-                    <a href={gp.googleMapsUri} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline">
-                      Maps <ExternalLink className="h-3 w-3" />
-                    </a>
-                  ) : <span />}
-                  <button type="button" disabled={saving || !targetGroupId} onClick={() => importGooglePlace(gp)} className="btn-secondary px-3 py-1 text-xs">
-                    + Add to group
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+            {osmSourceUsed && (
+              <p className="mt-2 text-[11px] font-medium text-[var(--ink-muted)]">Data © OpenStreetMap contributors</p>
+            )}
+          </>
         )}
       </section>
 

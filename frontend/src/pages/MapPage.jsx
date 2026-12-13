@@ -7,7 +7,7 @@ import Avatar from '../components/Avatar'
 import { api, errorInfo } from '../services/api'
 import { findBlendedMidpoint, roughHours, curvedArc, rankEqualDistanceSpots } from '../utils/geo'
 import { fetchOsrmMinutes } from '../utils/osrm'
-import { CHILL_CATEGORIES, fetchChillSpots } from '../utils/overpass'
+import { CHILL_CATEGORIES, fetchChillSpots, searchPhotonPlaces } from '../utils/overpass'
 import { launchConfetti } from '../utils/confetti'
 
 const pin = (emoji, bg, size = 38) =>
@@ -61,7 +61,7 @@ export default function MapPage() {
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [submittedQuery, setSubmittedQuery] = useState('')
-  const [googleConfigured, setGoogleConfigured] = useState(true)
+  const [osmSourceUsed, setOsmSourceUsed] = useState(false)
   const [radiusKm, setRadiusKm] = useState(5)
   const [fairness, setFairness] = useState(100)
   const [showRings, setShowRings] = useState(true)
@@ -124,9 +124,21 @@ export default function MapPage() {
 
   const fairZoneCenter = useMemo(() => findBlendedMidpoint(people, fairness / 100), [people, fairness])
 
-  // Fetch real chill/fun spots from Google Places API (falls back to Overpass if key is not configured)
+  // Debounce search input (450ms) and require at least 3 chars before querying
   useEffect(() => {
-    if (!fairZoneCenter && !submittedQuery.trim()) return undefined
+    const trimmed = searchQuery.trim()
+    if (trimmed.length > 0 && trimmed.length < 3) return undefined
+    const timer = window.setTimeout(() => {
+      setSubmittedQuery(trimmed)
+      setSelectedSpotId('')
+    }, 450)
+    return () => window.clearTimeout(timer)
+  }, [searchQuery])
+
+  // Fetch live spots: Google Places if key is configured, otherwise Photon (search) / Overpass (nearby)
+  useEffect(() => {
+    const trimmed = submittedQuery.trim()
+    if (!fairZoneCenter && trimmed.length < 3) return undefined
     const ctrl = new AbortController()
     const timer = window.setTimeout(async () => {
       setSpotsLoading(true)
@@ -134,30 +146,35 @@ export default function MapPage() {
       try {
         const { data } = await api.get('/places/google', {
           params: {
-            ...(submittedQuery.trim() ? { query: submittedQuery.trim() } : {}),
+            ...(trimmed.length >= 3 ? { query: trimmed } : {}),
             ...(fairZoneCenter ? { latitude: fairZoneCenter.lat, longitude: fairZoneCenter.lng } : {}),
-            radiusMeters: radiusKm * 1000,
+            radiusMeters: Math.min(10000, radiusKm * 1000),
             category: categoryFilter,
           },
           signal: ctrl.signal,
         })
-        setGoogleConfigured(Boolean(data.configured))
         if (data.configured) {
+          setOsmSourceUsed(false)
           setOsmSpots(data.places)
-          if (!data.places.length) setSpotsNote('No Google Places found here—try another keyword or larger radius.')
-        } else if (fairZoneCenter) {
-          const fallback = await fetchChillSpots(fairZoneCenter, radiusKm * 1000, ctrl.signal)
-          setOsmSpots(fallback)
-          setSpotsNote('Google Places API key not set in backend/.env yet — showing OpenStreetMap spots meanwhile.')
+          if (!data.places.length) setSpotsNote('No places found here—try another keyword or larger radius.')
+        } else {
+          setOsmSourceUsed(true)
+          const spots = trimmed.length >= 3
+            ? await searchPhotonPlaces(trimmed, fairZoneCenter, ctrl.signal)
+            : fairZoneCenter
+              ? await fetchChillSpots(fairZoneCenter, Math.min(10000, radiusKm * 1000), ctrl.signal)
+              : []
+          setOsmSpots(spots)
+          if (!spots.length) setSpotsNote('No spots found here—try another keyword or larger radius.')
         }
       } catch (err) {
         if (err.name !== 'CanceledError' && err.name !== 'AbortError') {
-          setSpotsNote('Could not load live places right now. Showing your group places.')
+          setSpotsNote(err.message || 'Search is busy, try again in a moment.')
         }
       } finally {
         setSpotsLoading(false)
       }
-    }, 300)
+    }, 150)
     return () => { window.clearTimeout(timer); ctrl.abort() }
   }, [fairZoneCenter, radiusKm, categoryFilter, submittedQuery, refreshTick])
 
@@ -264,34 +281,40 @@ export default function MapPage() {
           ? <p className="mb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--ink-muted)]">No one in this group has shared home coordinates yet. Add yours in Profile or click &quot;Use my location&quot;.</p>
           : null}
 
-      {/* Search Google + Category Chips + Radius + Fairness Controls */}
+      {/* Search Places + Category Chips + Radius + Fairness Controls */}
       <div className="sticker-card mb-5 space-y-3">
         <form
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
-          onSubmit={(e) => { e.preventDefault(); setSubmittedQuery(searchQuery); setSelectedSpotId('') }}
+          onSubmit={(e) => {
+            e.preventDefault()
+            const trimmed = searchQuery.trim()
+            if (trimmed.length > 0 && trimmed.length < 3) {
+              setSpotsNote('Type at least 3 characters to search.')
+              return
+            }
+            setSubmittedQuery(trimmed)
+            setSelectedSpotId('')
+          }}
         >
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               className="input pl-10"
-              placeholder="Search Google Places (e.g. rooftop cafe, bowling, park)..."
+              placeholder="Search live places (min 3 chars, e.g. rooftop cafe, bowling)..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search Google Places"
+              aria-label="Search live places"
             />
           </div>
           <div className="flex shrink-0 gap-2">
-            <button type="submit" className="btn-primary flex-1 text-xs sm:flex-none">Search Google</button>
-            {submittedQuery && (
+            <button type="submit" className="btn-primary flex-1 text-xs sm:flex-none" disabled={spotsLoading}>Search</button>
+            {(submittedQuery || searchQuery) && (
               <button type="button" onClick={() => { setSearchQuery(''); setSubmittedQuery('') }} className="btn-secondary text-xs">Clear</button>
             )}
           </div>
         </form>
-
-        {!googleConfigured && (
-          <p className="rounded-xl bg-[var(--warning-soft)] px-3 py-2 text-xs font-medium text-[var(--warning)]">
-            To search live Google Places, add <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">GOOGLE_MAPS_API_KEY=&quot;your-key&quot;</code> to <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">backend/.env</code> and restart the backend.
-          </p>
+        {searchQuery.trim().length > 0 && searchQuery.trim().length < 3 && (
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Type at least 3 characters to search.</p>
         )}
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
@@ -321,7 +344,6 @@ export default function MapPage() {
               <option value={3}>Within 3 km</option>
               <option value={5}>Within 5 km</option>
               <option value={10}>Within 10 km</option>
-              <option value={20}>Within 20 km</option>
             </select>
             <button type="button" onClick={() => setRefreshTick((t) => t + 1)} disabled={spotsLoading || !fairZoneCenter} className="btn-secondary shrink-0 py-1.5 text-xs">
               <RefreshCw className={`h-3.5 w-3.5 ${spotsLoading ? 'animate-spin' : ''}`} /> Refresh
@@ -379,7 +401,7 @@ export default function MapPage() {
               })}
             </MapContainer>
           </div>
-          <p className="px-3 py-2 text-xs font-medium text-[var(--ink-muted)]">🏠 friend&apos;s house · ⭐ selected chill spot · ☕🎬🌳 real places around the equal-distance zone</p>
+          <p className="px-3 py-2 text-xs font-medium text-[var(--ink-muted)]">🏠 friend&apos;s house · ⭐ selected chill spot · Data © OpenStreetMap contributors</p>
         </div>
 
         <div className="space-y-5">
@@ -447,6 +469,9 @@ export default function MapPage() {
             </div>
             {spotsLoading && <p className="mb-2 text-xs font-semibold text-[var(--primary)]">Searching nearby cafés, parks, movies &amp; games...</p>}
             {spotsNote && !spotsLoading && <p className="mb-2 text-xs font-medium text-[var(--ink-muted)]">{spotsNote}</p>}
+            {osmSourceUsed && combinedSpots.length > 0 && (
+              <p className="mb-2 text-[11px] font-medium text-[var(--ink-muted)]">Data © OpenStreetMap contributors</p>
+            )}
             <ul className="max-h-60 space-y-2 overflow-y-auto pr-1">
               {combinedSpots.slice(0, 15).map((spot) => {
                 const selected = activeSpot?.id === spot.id
