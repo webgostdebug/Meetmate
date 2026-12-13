@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet'
 import L from 'leaflet'
-import { CalendarDays, MapPin, Wallet, Flag, Trash2, Sparkles, Camera, Star, Send, Share2, Download, Navigation } from 'lucide-react'
+import { CalendarDays, MapPin, Wallet, Flag, Trash2, Sparkles, Camera, Send, Share2, Download, Navigation } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import Avatar from '../components/Avatar'
 import { api, errorInfo } from '../services/api'
@@ -68,8 +68,6 @@ export default function OutingDetails() {
   const [cardKind, setCardKind] = useState('dare')
   const [caption, setCaption] = useState('')
   const [chatText, setChatText] = useState('')
-  const [ratingForm, setRatingForm] = useState({ placeScore: 5, vibeScore: 5, hostScore: 5, comment: '' })
-  const [ratingSaved, setRatingSaved] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -78,14 +76,6 @@ export default function OutingDetails() {
         if (!active) return
         setOuting(data.outing)
         setNote(data.outing.scrapbookNote || '')
-        if (data.outing.myRating) {
-          setRatingForm({
-            placeScore: data.outing.myRating.placeScore,
-            vibeScore: data.outing.myRating.vibeScore,
-            hostScore: data.outing.myRating.hostScore,
-            comment: data.outing.myRating.comment || '',
-          })
-        }
       })
       .catch((err) => { if (active) setError(errorInfo(err).message) })
       .finally(() => { if (active) setLoading(false) })
@@ -202,21 +192,6 @@ export default function OutingDetails() {
     try {
       const { data } = await api.delete(`/outings/${id}/photos/${photoId}`)
       setOuting(data.outing)
-    } catch (err) {
-      setError(errorInfo(err).message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  const saveRating = async (event) => {
-    event.preventDefault()
-    setSaving(true); setError(''); setRatingSaved(false)
-    try {
-      const { data } = await api.put(`/outings/${id}/rate`, ratingForm)
-      setOuting(data.outing)
-      setRatingSaved(true)
-      launchConfetti(26)
     } catch (err) {
       setError(errorInfo(err).message)
     } finally {
@@ -536,38 +511,6 @@ export default function OutingDetails() {
                 <span className="text-xs font-semibold text-[var(--ink-muted)]">{note.length}/280</span>
                 <button type="submit" className="btn-primary text-xs" disabled={saving}>{saving ? 'Saving...' : noteSaved ? 'Saved!' : 'Save memory'}</button>
               </div>
-            </form>
-          </section>
-
-          {/* Outing Recap & Ratings */}
-          <section className="sticker-card">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Outing Recap &amp; Ratings</h2>
-              {outing.avgRatings && (
-                <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-ink)]">
-                  Place {outing.avgRatings.place}★ · Vibe {outing.avgRatings.vibe}★ ({outing.avgRatings.count})
-                </span>
-              )}
-            </div>
-            <form onSubmit={saveRating} className="mt-3 space-y-3">
-              <div className="grid grid-cols-3 gap-2 text-center">
-                {[['placeScore', 'Place'], ['vibeScore', 'Vibe'], ['hostScore', 'Organiser']].map(([field, label]) => (
-                  <div key={field} className="rounded-xl bg-[var(--surface-2)] p-2">
-                    <p className="text-xs font-semibold text-[var(--ink-muted)]">{label}</p>
-                    <div className="mt-1 flex justify-center gap-0.5">
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <button key={n} type="button" onClick={() => setRatingForm((r) => ({ ...r, [field]: n }))} aria-label={`${label} ${n} stars`}>
-                          <Star className={`h-4 w-4 ${ratingForm[field] >= n ? 'fill-[var(--accent)] text-[var(--accent)]' : 'text-[var(--line)]'}`} />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <input className="input" placeholder="Quick recap note (optional)..." value={ratingForm.comment} onChange={(e) => setRatingForm((r) => ({ ...r, comment: e.target.value }))} />
-              <button type="submit" className="btn-secondary w-full text-xs" disabled={saving}>
-                {ratingSaved ? 'Rating saved!' : 'Submit recap rating'}
-              </button>
             </form>
           </section>
         </div>
