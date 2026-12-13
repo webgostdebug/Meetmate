@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff, MapPin } from 'lucide-react'
 import Logo from '../components/Logo'
 import FormField from '../components/FormField'
 import { useAuth } from '../context/AuthContext'
@@ -53,40 +53,83 @@ export default function AuthPage({ mode }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="mb-6 flex justify-center"><Logo /></div>
-        <form onSubmit={submit} noValidate className="card space-y-4 p-6 sm:p-8">
-          <div>
-            <h1 className="text-3xl font-black text-brand-900">{isRegister ? 'Join the squad 🎉' : 'Welcome back 👋'}</h1>
-            <p className="mt-1 text-sm font-semibold text-slate-500">{isRegister ? 'Create your account and start planning.' : 'Log in to your MeetMate account.'}</p>
-          </div>
-          {formError && <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{formError}</p>}
-          {isRegister && <FormField id="name" label="Name" value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />}
-          <FormField id="email" label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
-          <div className="relative">
-            <FormField id="password" label="Password" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} error={errors.password} autoComplete={isRegister ? 'new-password' : 'current-password'} />
-            <button type="button" onClick={() => setShow(!show)} className="absolute right-4 top-10 text-slate-400 hover:text-brand-600" aria-label={show ? 'Hide password' : 'Show password'}>
-              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-            </button>
-          </div>
-          {isRegister && <FormField id="confirm" label="Confirm password" type={show ? 'text' : 'password'} value={form.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password" />}
-          {isRegister && (
+    <div className="grid min-h-screen bg-[var(--bg)] text-[var(--ink)] lg:grid-cols-2">
+      <div className="flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-md">
+          <div className="mb-8"><Logo /></div>
+          <form onSubmit={submit} noValidate className="card space-y-4 p-6 sm:p-8">
             <div>
-              <label className="flex items-start gap-2 text-sm font-semibold text-slate-600">
-                <input type="checkbox" checked={form.terms} onChange={set('terms')} className="mt-0.5 h-4 w-4 accent-brand-600" />
-                I agree to the terms and privacy policy.
-              </label>
-              {errors.terms && <p className="mt-1 text-xs font-bold text-red-600" role="alert">{errors.terms}</p>}
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-[var(--ink)]">
+                {isRegister ? 'Create your account' : 'Welcome back'}
+              </h1>
+              <p className="mt-1.5 text-sm text-[var(--ink-muted)]">
+                {isRegister ? 'Set up your profile and start planning with friends.' : 'Log in to your MeetMate account.'}
+              </p>
             </div>
-          )}
-          <button type="submit" disabled={busy} className="btn-primary w-full">{busy ? 'One moment...' : isRegister ? 'Create account 🚀' : 'Log in'}</button>
-          <p className="text-center text-sm font-semibold text-slate-500">
-            {isRegister ? 'Already have an account? ' : 'New to MeetMate? '}
-            <Link to={isRegister ? '/login' : '/register'} className="font-extrabold text-brand-700 hover:underline">{isRegister ? 'Log in' : 'Sign up'}</Link>
-          </p>
-        </form>
+            {formError && (
+              <p role="alert" className="rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger)]">
+                {formError}
+              </p>
+            )}
+            {isRegister && <FormField id="name" label="Name" value={form.name} onChange={set('name')} error={errors.name} autoComplete="name" />}
+            <FormField id="email" label="Email" type="email" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+            <div className="relative">
+              <FormField id="password" label="Password" type={show ? 'text' : 'password'} value={form.password} onChange={set('password')} error={errors.password} autoComplete={isRegister ? 'new-password' : 'current-password'} />
+              <button
+                type="button"
+                onClick={() => setShow(!show)}
+                className="absolute right-3 top-[34px] inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--ink)]"
+                aria-label={show ? 'Hide password' : 'Show password'}
+              >
+                {show ? <EyeOff className="h-4 w-4" strokeWidth={1.75} /> : <Eye className="h-4 w-4" strokeWidth={1.75} />}
+              </button>
+            </div>
+            {isRegister && <FormField id="confirm" label="Confirm password" type={show ? 'text' : 'password'} value={form.confirm} onChange={set('confirm')} error={errors.confirm} autoComplete="new-password" />}
+            {isRegister && (
+              <div>
+                <label className="flex items-start gap-2.5 text-sm text-[var(--ink-muted)]">
+                  <input type="checkbox" checked={form.terms} onChange={set('terms')} className="mt-0.5 h-4 w-4 accent-[var(--primary)]" />
+                  I agree to the terms and privacy policy.
+                </label>
+                {errors.terms && <p className="mt-1 text-xs font-medium text-[var(--danger)]" role="alert">{errors.terms}</p>}
+              </div>
+            )}
+            <button type="submit" disabled={busy} className="btn-primary w-full">
+              {busy ? 'One moment...' : isRegister ? 'Create account' : 'Log in'}
+            </button>
+            <p className="text-center text-sm text-[var(--ink-muted)]">
+              {isRegister ? 'Already have an account? ' : 'New to MeetMate? '}
+              <Link to={isRegister ? '/login' : '/register'} className="font-semibold text-[var(--primary)] hover:underline">
+                {isRegister ? 'Log in' : 'Sign up'}
+              </Link>
+            </p>
+          </form>
+        </div>
       </div>
+
+      {/* Editorial Right Panel */}
+      <aside className="hidden flex-col justify-center border-l border-[var(--line)] bg-[var(--surface-2)] p-12 lg:flex">
+        <div className="mx-auto w-full max-w-sm">
+          <div className="ticket-card p-6">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-ink)]">Boarding Pass</p>
+                <h2 className="font-display mt-1 text-xl font-semibold text-[var(--ink)]">Friday Night Bowls</h2>
+              </div>
+              <span className="rubber-stamp border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]">Ready</span>
+            </div>
+            <div className="mt-4 flex items-center gap-2 text-sm text-[var(--ink-muted)]">
+              <MapPin className="h-4 w-4 text-[var(--primary)]" strokeWidth={1.75} />
+              <span>Equal-distance spot · 15 min each</span>
+            </div>
+            <div className="ticket-tear" />
+            <p className="text-xs font-medium text-[var(--ink-muted)]">5 of 5 friends confirmed</p>
+          </div>
+          <p className="font-display mt-6 text-lg italic text-[var(--ink-muted)]">
+            “Less chatting. More meeting.”
+          </p>
+        </div>
+      </aside>
     </div>
   )
 }
