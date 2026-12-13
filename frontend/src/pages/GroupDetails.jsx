@@ -395,7 +395,7 @@ export default function GroupDetails() {
                   const count = heatmapStats.counts.get(`${d.iso}|${slot}`) ?? 0
                   const mine = availSlots.some((s) => s.day === d.iso && s.slot === slot && s.userId === user.id)
                   const isBest = heatmapStats.maxCount > 0 && count === heatmapStats.maxCount
-                  const shade = count === 0 ? 'bg-[var(--surface-2)] text-[var(--ink-muted)]' : count === 1 ? 'bg-[var(--primary-soft)] text-[var(--primary-ink)]' : count === 2 ? 'bg-[var(--primary)]/70 text-white' : 'bg-[var(--primary)] text-white'
+                  const shade = count === 0 ? 'bg-[var(--surface-2)] text-[var(--ink-muted)]' : count === 1 ? 'bg-[var(--primary-soft)] text-[var(--primary-hover)]' : count === 2 ? 'bg-[var(--primary)]/70 text-white' : 'bg-[var(--primary)] text-white'
                   return (
                     <td key={d.iso}>
                       <button
@@ -426,7 +426,7 @@ export default function GroupDetails() {
                   <select aria-label={`Role for ${member.user.name}`} className="input w-auto px-2 py-1 text-xs" value={member.role} onChange={(event) => changeRole(member.userId, event.target.value)}>
                     <option value="MEMBER">Member</option><option value="ADMIN">Admin</option>
                   </select>
-                ) : <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs capitalize text-[var(--primary-ink)]">{member.role.toLowerCase()}</span>}
+                ) : <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs capitalize text-[var(--primary-hover)]">{member.role.toLowerCase()}</span>}
                 {canManage && member.role !== 'OWNER' && <button className="text-xs font-semibold text-[var(--danger)] hover:underline" onClick={() => removeMember(member.userId)}>Remove</button>}
               </li>
             ))}
@@ -505,7 +505,7 @@ export default function GroupDetails() {
 
       <Modal open={modal === 'invite'} onClose={() => setModal('')} title="Invite code">
         <p className="text-sm text-[var(--ink-muted)]">Share this code with people you want to invite. It expires in seven days.</p>
-        <code className="mt-4 block break-all rounded-xl bg-[var(--surface-2)] p-4 text-sm font-semibold text-[var(--primary-ink)]">{inviteCode}</code>
+        <code className="mt-4 block break-all rounded-xl bg-[var(--surface-2)] p-4 text-sm font-semibold text-[var(--primary-hover)]">{inviteCode}</code>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
@@ -545,7 +545,7 @@ export default function GroupDetails() {
                   key={item.key}
                   type="button"
                   onClick={() => setEditVibe(item.key)}
-                  className={`rounded-xl border p-2.5 text-left text-xs font-semibold transition ${editVibe === item.key ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
+                  className={`rounded-xl border p-2.5 text-left text-xs font-semibold transition ${editVibe === item.key ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                 >
                   {item.emoji} {item.label}
                 </button>

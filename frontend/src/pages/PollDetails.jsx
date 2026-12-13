@@ -188,7 +188,7 @@ export default function PollDetails() {
         }
       />
 
-      {nudgeMsg && <p className="mb-4 rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-ink)]">{nudgeMsg}</p>}
+      {nudgeMsg && <p className="mb-4 rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-hover)]">{nudgeMsg}</p>}
 
       {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
 
@@ -221,7 +221,7 @@ export default function PollDetails() {
               <button
                 onClick={() => vote(option.id)}
                 disabled={saving || closed || vetoed}
-                className={`btn-squishy relative w-full justify-between overflow-hidden rounded-xl px-4 py-3 text-left ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)]/50'}`}
+                className={`btn-squishy relative w-full justify-between overflow-hidden rounded-xl px-4 py-3 text-left ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)]/50'}`}
               >
                 <span className="absolute inset-y-0 left-0 bg-[var(--primary-soft)]/75 transition-all" style={{ width: `${pct}%` }} aria-hidden="true" />
                 <span className="relative flex items-center gap-2 font-semibold">
@@ -244,7 +244,7 @@ export default function PollDetails() {
                         type="button"
                         onClick={() => react(option.id, emoji)}
                         aria-label={`React ${emoji} to ${option.optionText}`}
-                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold transition ${mine ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold transition ${mine ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                       >
                         {emoji}{stat ? ` ${stat.count}` : ''}
                       </button>
@@ -277,14 +277,14 @@ export default function PollDetails() {
           <button
             type="button"
             onClick={() => setWheelMode('ties')}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'ties' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'ties' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-hover)]'}`}
           >
             Tied / Top options
           </button>
           <button
             type="button"
             onClick={() => setWheelMode('all')}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'all' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'all' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-hover)]'}`}
           >
             All active options
           </button>

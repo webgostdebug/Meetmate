@@ -311,8 +311,8 @@ export default function Discover() {
         <select className="input w-auto" aria-label="Distance radius" value={radiusKm} disabled={!location} onChange={(event) => setRadiusKm(event.target.value)}>
           <option value="">Any distance</option><option value="10">Within 10 km</option><option value="25">Within 25 km</option><option value="50">Within 50 km</option><option value="100">Within 100 km</option>
         </select>
-        <button className={`btn-secondary ${savedOnly ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : ''}`} aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>Saved places</button>
-        <button className={`btn-secondary ${hideClashes ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : ''}`} aria-pressed={hideClashes} onClick={() => setHideClashes(!hideClashes)}>Hide dealbreaker clashes</button>
+        <button className={`btn-secondary ${savedOnly ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : ''}`} aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}>Saved places</button>
+        <button className={`btn-secondary ${hideClashes ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : ''}`} aria-pressed={hideClashes} onClick={() => setHideClashes(!hideClashes)}>Hide dealbreaker clashes</button>
       </div>
 
       {loading ? <p className="text-sm font-semibold text-[var(--ink-muted)]">Loading places...</p> : !visiblePlaces.length ? (
@@ -331,7 +331,7 @@ export default function Discover() {
               }`}
             >
               <div className="flex items-center justify-between">
-                <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary-ink)]">{deckCard.group.name}</span>
+                <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary-hover)]">{deckCard.group.name}</span>
                 <span className="text-xs font-semibold text-[var(--ink-muted)]">{deckIndex + 1} / {visiblePlaces.length}</span>
               </div>
               <div className="my-5 flex h-28 items-center justify-center rounded-2xl bg-[var(--surface-2)] text-6xl">
@@ -341,7 +341,7 @@ export default function Discover() {
               <p className="mt-1 text-sm font-medium text-[var(--ink-muted)]">{deckCard.address || 'Address not provided'}</p>
               <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                 <span className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-[var(--ink)]">{deckCard.estimatedCost == null ? 'Budget TBD' : `Est. ₹${deckCard.estimatedCost}`}</span>
-                <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-[var(--primary-ink)] capitalize">{deckCard.category}</span>
+                <span className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-[var(--primary-hover)] capitalize">{deckCard.category}</span>
                 {deckCard.likesCount > 0 && <span className="rounded-full bg-[var(--accent-soft)] px-3 py-1 text-[var(--accent-ink)]">❤️ {deckCard.likesCount} squad likes</span>}
               </div>
               <p className="mt-3 text-xs font-medium text-[var(--ink-muted)]">Suggested by {deckCard.user.name}</p>
@@ -441,7 +441,7 @@ export default function Discover() {
                     key={key}
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, tags: active ? f.tags.filter((t) => t !== key) : [...f.tags, key] }))}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
+                    className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                   >
                     {label}
                   </button>

@@ -267,10 +267,10 @@ export default function MapPage() {
       {/* Search Google + Category Chips + Radius + Fairness Controls */}
       <div className="sticker-card mb-5 space-y-3">
         <form
-          className="flex flex-wrap gap-2"
+          className="flex flex-col gap-2 sm:flex-row sm:items-center"
           onSubmit={(e) => { e.preventDefault(); setSubmittedQuery(searchQuery); setSelectedSpotId('') }}
         >
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               className="input pl-10"
@@ -280,10 +280,12 @@ export default function MapPage() {
               aria-label="Search Google Places"
             />
           </div>
-          <button type="submit" className="btn-primary text-xs">Search Google</button>
-          {submittedQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setSubmittedQuery('') }} className="btn-secondary text-xs">Clear</button>
-          )}
+          <div className="flex shrink-0 gap-2">
+            <button type="submit" className="btn-primary flex-1 text-xs sm:flex-none">Search Google</button>
+            {submittedQuery && (
+              <button type="button" onClick={() => { setSearchQuery(''); setSubmittedQuery('') }} className="btn-secondary text-xs">Clear</button>
+            )}
+          </div>
         </form>
 
         {!googleConfigured && (
@@ -292,13 +294,13 @@ export default function MapPage() {
           </p>
         )}
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-1.5">
           {CHILL_CATEGORIES.map((cat) => (
             <button
               key={cat.key}
               type="button"
               onClick={() => { setCategoryFilter(cat.key); setSelectedSpotId('') }}
-              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`rounded-full border px-3 py-1.5 text-center text-xs font-semibold transition ${
                 categoryFilter === cat.key
                   ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
                   : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-2)]'
@@ -309,19 +311,19 @@ export default function MapPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
-          <div className="flex flex-1 items-center gap-3 min-w-[220px]">
-            <span className="text-xs font-semibold text-[var(--primary-ink)]">Equal-Distance Focus</span>
-            <input type="range" min="0" max="100" step="10" value={fairness} onChange={(e) => setFairness(Number(e.target.value))} aria-label="Equal distance bias" className="h-2 flex-1 cursor-pointer accent-[var(--primary)]" />
+        <div className="flex flex-col gap-3 border-t border-[var(--line)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="shrink-0 text-xs font-semibold text-[var(--ink)]">Equal-Distance Focus</span>
+            <input type="range" min="0" max="100" step="10" value={fairness} onChange={(e) => setFairness(Number(e.target.value))} aria-label="Equal distance bias" className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--primary)]" />
           </div>
-          <div className="flex items-center gap-2">
-            <select aria-label="Search radius" className="input w-auto py-1.5 text-xs" value={radiusKm} onChange={(e) => setRadiusKm(Number(e.target.value))}>
+          <div className="flex items-center gap-2 sm:shrink-0">
+            <select aria-label="Search radius" className="input flex-1 py-1.5 text-xs sm:w-auto sm:flex-none" value={radiusKm} onChange={(e) => setRadiusKm(Number(e.target.value))}>
               <option value={3}>Within 3 km</option>
               <option value={5}>Within 5 km</option>
               <option value={10}>Within 10 km</option>
               <option value={20}>Within 20 km</option>
             </select>
-            <button type="button" onClick={() => setRefreshTick((t) => t + 1)} disabled={spotsLoading || !fairZoneCenter} className="btn-secondary py-1.5 text-xs">
+            <button type="button" onClick={() => setRefreshTick((t) => t + 1)} disabled={spotsLoading || !fairZoneCenter} className="btn-secondary shrink-0 py-1.5 text-xs">
               <RefreshCw className={`h-3.5 w-3.5 ${spotsLoading ? 'animate-spin' : ''}`} /> Refresh
             </button>
           </div>
@@ -393,7 +395,7 @@ export default function MapPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-ink)]">{activeSpot.emoji} {activeSpot.categoryLabel}</span>
+                      <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-hover)]">{activeSpot.emoji} {activeSpot.categoryLabel}</span>
                       {activeSpot.rating != null && (
                         <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">⭐ {activeSpot.rating} ({activeSpot.userRatingCount})</span>
                       )}
@@ -457,7 +459,7 @@ export default function MapPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-semibold text-[var(--ink)]">{spot.emoji} {spot.name}</span>
-                        <span className="shrink-0 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary-ink)]">{spot.equalityScore}% equal</span>
+                        <span className="shrink-0 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary-hover)]">{spot.equalityScore}% equal</span>
                       </div>
                       <p className="mt-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
                         {spot.categoryLabel} · Avg {spot.avgKm.toFixed(1)} km · Spread {spot.spreadKm.toFixed(1)} km

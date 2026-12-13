@@ -372,7 +372,7 @@ export default function OutingDetails() {
           <section className="ticket-card p-6">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-widest text-[var(--primary)]">Squad Boarding Pass</span>
-              <span className={`rubber-stamp ${outing.myResponse === 'GOING' ? 'border-[var(--success)]/50 bg-[var(--success-soft)] text-[var(--success)]' : 'border-[var(--primary)]/50 bg-[var(--primary-soft)] text-[var(--primary-ink)]'}`}>
+              <span className={`rubber-stamp ${outing.myResponse === 'GOING' ? 'border-[var(--success)]/50 bg-[var(--success-soft)] text-[var(--success)]' : 'border-[var(--primary)]/50 bg-[var(--primary-soft)] text-[var(--primary-hover)]'}`}>
                 {outing.myResponse === 'GOING' ? 'Boarded 🙌' : outing.myResponse}
               </span>
             </div>
@@ -458,7 +458,7 @@ export default function OutingDetails() {
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {eta != null && (
-                        <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--primary-ink)]">~{eta} min away</span>
+                        <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--primary-hover)]">~{eta} min away</span>
                       )}
                       {a.liveStatus && statusMap[a.liveStatus] && (
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-ink)]">
@@ -559,7 +559,7 @@ export default function OutingDetails() {
                       const mine = users.includes(user.id)
                       return (
                         <button key={emoji} type="button" onClick={() => reactMessage(m.id, emoji)}
-                          className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${mine ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}>
+                          className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${mine ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}>
                           {emoji}{users.length ? ` ${users.length}` : ''}
                         </button>
                       )

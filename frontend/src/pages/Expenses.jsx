@@ -183,7 +183,7 @@ export default function Expenses() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="font-display text-base font-semibold text-[var(--ink)]">{expense.description}</h2>
                 {expense.isLuckyDraw && <span className="rubber-stamp border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent-ink)]">🍩 Treat Hero</span>}
-                {expense.items?.length > 0 && <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-ink)]">Itemized</span>}
+                {expense.items?.length > 0 && <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-hover)]">Itemized</span>}
               </div>
               <p className="text-xs font-medium text-[var(--ink-muted)]">
                 {expense.isLuckyDraw ? `Treated by ${expense.payer.name}` : `Paid by ${expense.payer.name}`}
@@ -202,7 +202,7 @@ export default function Expenses() {
 
           {expense.items?.length > 0 && (
             <div className="mt-3 rounded-xl bg-[var(--surface-2)] p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-ink)]">Tap items you ate to split:</p>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-hover)]">Tap items you ate to split:</p>
               <ul className="space-y-1.5">
                 {expense.items.map((item) => {
                   const mine = item.claimedByIds?.includes(user.id)
@@ -232,7 +232,7 @@ export default function Expenses() {
                   <span className="text-[var(--ink)]">{share.user.name} owes ₹{share.amount}</span>
                   <div className="flex items-center gap-2">
                     {upiHref && (
-                      <a href={upiHref} className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary-ink)] hover:opacity-90">
+                      <a href={upiHref} className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary-hover)] hover:opacity-90">
                         Pay ₹{share.amount} via UPI
                       </a>
                     )}
@@ -249,10 +249,10 @@ export default function Expenses() {
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add a shared expense">
         <div className="mb-4 flex gap-2">
-          <button type="button" onClick={() => setSplitMode('even')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'even' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
+          <button type="button" onClick={() => setSplitMode('even')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'even' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
             Even Split
           </button>
-          <button type="button" onClick={() => setSplitMode('itemized')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'itemized' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
+          <button type="button" onClick={() => setSplitMode('itemized')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'itemized' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
             <Receipt className="mr-1 inline h-3.5 w-3.5" /> Itemized Receipt
           </button>
         </div>
