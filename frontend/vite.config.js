@@ -17,8 +17,8 @@ export default defineConfig({
         description: 'Less chatting. More meeting.',
         start_url: '/app',
         display: 'standalone',
-        background_color: '#F0FDFA',
-        theme_color: '#14B8A6',
+        background_color: '#FAF7F2',
+        theme_color: '#0F766E',
         icons: [
           { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

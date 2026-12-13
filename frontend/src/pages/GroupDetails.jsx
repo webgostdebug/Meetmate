@@ -263,8 +263,8 @@ export default function GroupDetails() {
     }
   }
 
-  if (loading) return <p className="text-sm font-bold text-slate-500">Loading group...</p>
-  if (!group) return <div role="alert" className="card">{error || 'Group not found.'} <Link to="/app/groups" className="text-brand-700 underline">Back to groups</Link></div>
+  if (loading) return <p className="text-sm font-semibold text-[var(--ink-muted)]">Loading group...</p>
+  if (!group) return <div role="alert" className="card">{error || 'Group not found.'} <Link to="/app/groups" className="text-[var(--primary)] underline">Back to groups</Link></div>
 
   const polls = group.polls.map((poll) => ({
     ...poll,
@@ -290,31 +290,31 @@ export default function GroupDetails() {
 
   return (
     <>
-      <div className={`animate-sky mb-6 rounded-[2rem] bg-gradient-to-br ${vibe.banner} p-6 text-white shadow-xl`}>
+      <div className={`mb-6 rounded-2xl ${vibe.banner} p-6 text-white`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold">
               {vibe.emoji} {vibe.label} Vibe · {vibe.tagline}
             </span>
-            <h1 className="mt-2 text-3xl font-black">{group.name}</h1>
-            <p className="mt-1 text-sm font-semibold text-white/90">{group.description || 'Your group planning space.'}</p>
+            <h1 className="font-display mt-2 text-3xl font-semibold">{group.name}</h1>
+            <p className="mt-1 text-sm font-medium text-white/90">{group.description || 'Your group planning space.'}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button className="btn-squishy border-white/30 bg-white text-brand-700" onClick={createInvite} disabled={saving}><Link2 className="h-4 w-4" /> Invite</button>
-            {canManage && <button className="btn-squishy border-white/30 bg-white/20 text-white hover:bg-white/30" onClick={() => { setEditVibe(group.vibe || 'chill'); setModal('edit') }}>Edit</button>}
-            {isOwner && <button type="button" className="btn-squishy border-rose-300/40 bg-rose-500/80 text-white hover:bg-rose-600" onClick={deleteGroup} disabled={saving}><Trash2 className="h-4 w-4" /> Delete</button>}
-            <Link className="btn-squishy border-white/30 bg-white/20 text-white hover:bg-white/30" to={`/app/groups/${id}/expenses`}><Wallet className="h-4 w-4" /> Expenses</Link>
+            <button className="btn-squishy border-white/30 bg-white text-[#0F766E]" onClick={createInvite} disabled={saving}><Link2 className="h-4 w-4" /> Invite</button>
+            {canManage && <button className="btn-squishy border-white/30 bg-white/15 text-white hover:bg-white/25" onClick={() => { setEditVibe(group.vibe || 'chill'); setModal('edit') }}>Edit</button>}
+            {isOwner && <button type="button" className="btn-squishy border-white/30 bg-[#B91C1C] text-white hover:opacity-90" onClick={deleteGroup} disabled={saving}><Trash2 className="h-4 w-4" /> Delete</button>}
+            <Link className="btn-squishy border-white/30 bg-white/15 text-white hover:bg-white/25" to={`/app/groups/${id}/expenses`}><Wallet className="h-4 w-4" /> Expenses</Link>
           </div>
         </div>
         {canManage && (
           <div className="mt-4 flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs font-extrabold uppercase tracking-wider text-white/80">Vibe:</span>
+            <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-white/80">Vibe:</span>
             {Object.values(GROUP_VIBES).map((item) => (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => changeVibeQuick(item.key)}
-                className={`rounded-full px-3 py-1 text-xs font-extrabold transition ${group.vibe === item.key ? 'bg-white text-slate-900 shadow' : 'bg-white/15 text-white hover:bg-white/25'}`}
+                className={`rounded-full px-3 py-1 text-xs font-semibold transition ${group.vibe === item.key ? 'bg-white text-[#1C1917]' : 'bg-white/15 text-white hover:bg-white/25'}`}
               >
                 {item.emoji} {item.label}
               </button>
@@ -325,15 +325,15 @@ export default function GroupDetails() {
 
       {awards.length > 0 && (
         <section className="mb-6">
-          <h2 className="mb-2.5 text-sm font-black uppercase tracking-wider text-brand-700">🏅 Squad Awards</h2>
+          <h2 className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">Squad Awards</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {awards.map((award, idx) => (
-              <div key={award.key} className="sticker-card animate-pop group flex items-center gap-3 py-3.5 transition hover:-translate-y-1" style={{ animationDelay: `${idx * 60}ms` }}>
-                <span className="emoji-wiggle flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sunny text-2xl">{award.emoji}</span>
+              <div key={award.key} className="sticker-card animate-pop group flex items-center gap-3 py-3.5 transition hover:-translate-y-0.5" style={{ animationDelay: `${idx * 60}ms` }}>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-2)] text-2xl">{award.emoji}</span>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-black uppercase tracking-wide text-brand-600">{award.title}</p>
-                  <p className="truncate text-sm font-black text-slate-900">{award.name}</p>
-                  <p className="text-xs font-semibold text-slate-500">{award.detail}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--primary)]">{award.title}</p>
+                  <p className="truncate text-sm font-semibold text-[var(--ink)]">{award.name}</p>
+                  <p className="text-xs font-medium text-[var(--ink-muted)]">{award.detail}</p>
                 </div>
               </div>
             ))}
@@ -341,25 +341,25 @@ export default function GroupDetails() {
         </section>
       )}
 
-      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
 
       {meter && (
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-brand-200 bg-white px-5 py-3.5 shadow-sm">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5">
           <div className="flex items-center gap-3">
             <span className="text-2xl">{meter.streakMonths > 0 ? '🔥' : '⏰'}</span>
             <div>
-              <p className="text-sm font-black text-slate-900">
+              <p className="text-sm font-semibold text-[var(--ink)]">
                 {meter.streakMonths > 0
                   ? `Meetup Meter: ${meter.streakMonths}-month streak!`
                   : meter.daysSinceLast != null
                     ? `It's been ${meter.daysSinceLast} days since your last hangout—time to plan!`
                     : 'Meetup Meter: Plan your first squad hangout!'}
               </p>
-              <p className="text-xs font-semibold text-slate-500">Groups that meet monthly keep the streak alive.</p>
+              <p className="text-xs font-medium text-[var(--ink-muted)]">Groups that meet monthly keep the streak alive.</p>
             </div>
           </div>
           <button type="button" className="btn-secondary text-xs" onClick={() => setModal('mystery')}>
-            <Sparkles className="h-3.5 w-3.5" /> 🎭 Mystery Meetup
+            <Sparkles className="h-3.5 w-3.5 text-[var(--accent-ink)]" /> Mystery Meetup
           </button>
         </div>
       )}
@@ -368,8 +368,8 @@ export default function GroupDetails() {
       <section className="sticker-card mb-6 overflow-x-auto">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-black text-brand-900">🗓️ Availability Heatmap</h2>
-            <p className="text-xs font-semibold text-slate-500">Tap slots you&apos;re free—darker teal means more friends can make it.</p>
+            <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Availability Heatmap</h2>
+            <p className="text-xs font-medium text-[var(--ink-muted)]">Tap slots you&apos;re free—darker teal means more friends can make it.</p>
           </div>
           <button
             type="button"
@@ -377,31 +377,31 @@ export default function GroupDetails() {
             onClick={() => createPollFromHeatmap(heatmapStats.bestOptions.map((b) => b.label))}
             className="btn-primary text-xs"
           >
-            Turn best slots into DATE poll 📅
+            Turn best slots into DATE poll
           </button>
         </div>
         <table className="w-full min-w-[520px] border-separate border-spacing-1.5 text-center text-xs">
           <thead>
             <tr>
-              <th className="p-1 text-left font-black text-slate-500">Slot</th>
-              {days.map((d) => <th key={d.iso} className="p-1 font-extrabold text-slate-700">{d.label}</th>)}
+              <th className="p-1 text-left font-semibold text-[var(--ink-muted)]">Slot</th>
+              {days.map((d) => <th key={d.iso} className="p-1 font-semibold text-[var(--ink)]">{d.label}</th>)}
             </tr>
           </thead>
           <tbody>
             {SLOTS.map((slot) => (
               <tr key={slot}>
-                <td className="p-1 text-left font-extrabold capitalize text-slate-600">{SLOT_EMOJI[slot]} {slot}</td>
+                <td className="p-1 text-left font-semibold capitalize text-[var(--ink-muted)]">{SLOT_EMOJI[slot]} {slot}</td>
                 {days.map((d) => {
                   const count = heatmapStats.counts.get(`${d.iso}|${slot}`) ?? 0
                   const mine = availSlots.some((s) => s.day === d.iso && s.slot === slot && s.userId === user.id)
                   const isBest = heatmapStats.maxCount > 0 && count === heatmapStats.maxCount
-                  const shade = count === 0 ? 'bg-slate-50 text-slate-400' : count === 1 ? 'bg-brand-100 text-brand-900' : count === 2 ? 'bg-brand-300 text-brand-900' : 'bg-brand-500 text-white'
+                  const shade = count === 0 ? 'bg-[var(--surface-2)] text-[var(--ink-muted)]' : count === 1 ? 'bg-[var(--primary-soft)] text-[var(--primary-hover)]' : count === 2 ? 'bg-[var(--primary)]/70 text-white' : 'bg-[var(--primary)] text-white'
                   return (
                     <td key={d.iso}>
                       <button
                         type="button"
                         onClick={() => toggleAvailability(d.iso, slot)}
-                        className={`w-full rounded-xl border-2 py-2 font-black transition hover:scale-105 ${shade} ${mine ? 'border-slate-900' : 'border-transparent'} ${isBest ? 'ring-2 ring-amber-400' : ''}`}
+                        className={`w-full rounded-xl border py-2 font-semibold transition ${shade} ${mine ? 'border-[var(--ink)]' : 'border-transparent'} ${isBest ? 'ring-2 ring-[var(--accent)]' : ''}`}
                         title={`${count} free${mine ? ' (including you)' : ''}`}
                       >
                         {count > 0 ? `${count}✓` : '·'}
@@ -416,61 +416,61 @@ export default function GroupDetails() {
       </section>
       <div className="grid gap-6 lg:grid-cols-3">
         <section className="card lg:col-span-1">
-          <h2 className="mb-3 font-semibold text-slate-900">Members ({group.members.length})</h2>
+          <h2 className="font-display mb-3 text-lg font-semibold text-[var(--ink)]">Members ({group.members.length})</h2>
           <ul className="space-y-3">
             {group.members.map((member) => (
               <li key={member.userId} className="flex items-center gap-3">
                 <Avatar name={member.user.name} size="sm" />
-                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-slate-900">{member.user.name}</p><p className="text-xs text-slate-500">{member.user.city || 'Location not shared'}</p></div>
+                <div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-[var(--ink)]">{member.user.name}</p><p className="text-xs text-[var(--ink-muted)]">{member.user.city || 'Location not shared'}</p></div>
                 {isOwner && member.role !== 'OWNER' ? (
                   <select aria-label={`Role for ${member.user.name}`} className="input w-auto px-2 py-1 text-xs" value={member.role} onChange={(event) => changeRole(member.userId, event.target.value)}>
                     <option value="MEMBER">Member</option><option value="ADMIN">Admin</option>
                   </select>
-                ) : <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs capitalize text-indigo-700">{member.role.toLowerCase()}</span>}
-                {canManage && member.role !== 'OWNER' && <button className="text-xs font-bold text-red-600 hover:underline" onClick={() => removeMember(member.userId)}>Remove</button>}
+                ) : <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-xs capitalize text-[var(--primary-hover)]">{member.role.toLowerCase()}</span>}
+                {canManage && member.role !== 'OWNER' && <button className="text-xs font-semibold text-[var(--danger)] hover:underline" onClick={() => removeMember(member.userId)}>Remove</button>}
               </li>
             ))}
           </ul>
         </section>
         <div className="space-y-6 lg:col-span-2">
           <section>
-            <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-slate-900">Polls</h2><button className="btn-primary" onClick={() => setModal('poll')}><Plus className="h-4 w-4" /> New poll</button></div>
-            {polls.length ? <div className="grid gap-4 sm:grid-cols-2">{polls.map((poll) => <PollCard key={poll.id} poll={poll} />)}</div> : <div className="card text-sm text-slate-500">No polls yet. Create one to decide together.</div>}
+            <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-lg font-semibold text-[var(--ink)]">Polls</h2><button className="btn-primary" onClick={() => setModal('poll')}><Plus className="h-4 w-4" /> New poll</button></div>
+            {polls.length ? <div className="grid gap-4 sm:grid-cols-2">{polls.map((poll) => <PollCard key={poll.id} poll={poll} />)}</div> : <div className="card text-sm text-[var(--ink-muted)]">No polls yet. Create one to decide together.</div>}
           </section>
           <section>
-            <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold text-slate-900">Place suggestions</h2><Link to="/app/discover" className="text-sm font-bold text-brand-700 hover:underline">Discover places</Link></div>
+            <div className="mb-3 flex items-center justify-between"><h2 className="font-display text-lg font-semibold text-[var(--ink)]">Place suggestions</h2><Link to="/app/discover" className="text-sm font-semibold text-[var(--primary)] hover:underline">Discover places</Link></div>
             <div className="space-y-3">{group.places.map((place) => (
               <div key={place.id} className="card flex items-center gap-3 py-4">
-                <span className="text-xl">📍</span><div className="flex-1"><p className="font-medium text-slate-900">{place.name}</p><p className="text-xs text-slate-500">{place.address || 'Address not provided'} · {place.user.name}</p></div>
-                {place.estimatedCost != null && <span className="text-sm font-semibold text-slate-700">₹{place.estimatedCost}</span>}
+                <span className="text-xl">📍</span><div className="flex-1"><p className="font-medium text-[var(--ink)]">{place.name}</p><p className="text-xs text-[var(--ink-muted)]">{place.address || 'Address not provided'} · {place.user.name}</p></div>
+                {place.estimatedCost != null && <span className="text-sm font-semibold text-[var(--ink)]">₹{place.estimatedCost}</span>}
                 {(canManage || place.suggestedBy === user.id) && (
-                  <button type="button" onClick={() => deletePlace(place.id)} aria-label={`Delete ${place.name}`} className="text-slate-400 hover:text-rose-600">
+                  <button type="button" onClick={() => deletePlace(place.id)} aria-label={`Delete ${place.name}`} className="text-[var(--ink-muted)] hover:text-[var(--danger)]">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 )}
               </div>))}
-              {!group.places.length && <div className="card text-sm text-slate-500">No places suggested yet.</div>}
+              {!group.places.length && <div className="card text-sm text-[var(--ink-muted)]">No places suggested yet.</div>}
             </div>
           </section>
           <section>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-semibold text-slate-900">Outings</h2>
+              <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Outings</h2>
               <div className="flex gap-2">
-                <button className="btn-secondary text-xs" onClick={() => setModal('mystery')}>🎭 Mystery Meetup</button>
+                <button className="btn-secondary text-xs" onClick={() => setModal('mystery')}>Mystery Meetup</button>
                 <button className="btn-primary" onClick={() => setModal('outing')}><Plus className="h-4 w-4" /> Plan outing</button>
               </div>
             </div>
-            {outings.length ? <div className="grid gap-4 sm:grid-cols-2">{outings.map((outing) => <OutingCard key={outing.id} outing={outing} />)}</div> : <div className="card text-sm text-slate-500">No outings planned yet.</div>}
+            {outings.length ? <div className="grid gap-4 sm:grid-cols-2">{outings.map((outing) => <OutingCard key={outing.id} outing={outing} />)}</div> : <div className="card text-sm text-[var(--ink-muted)]">No outings planned yet.</div>}
           </section>
 
           {topRated.length > 0 && (
             <section className="sticker-card">
-              <h2 className="mb-3 font-black text-brand-900">⭐ Top-Rated Squad Spots</h2>
+              <h2 className="font-display mb-3 text-lg font-semibold text-[var(--ink)]">Top-Rated Squad Spots</h2>
               <ul className="space-y-2">
                 {topRated.map((spot) => (
-                  <li key={spot.id} className="flex items-center justify-between rounded-2xl bg-brand-50/70 px-3 py-2 text-sm">
-                    <span className="font-bold text-slate-800">{spot.name} <span className="text-xs text-slate-500">({spot.category})</span></span>
-                    <span className="rounded-full bg-sunny/80 px-2.5 py-0.5 text-xs font-black text-amber-900">⭐ {spot.avgRating} ({spot.ratingCount})</span>
+                  <li key={spot.id} className="flex items-center justify-between rounded-xl bg-[var(--surface-2)] px-3 py-2 text-sm">
+                    <span className="font-semibold text-[var(--ink)]">{spot.name} <span className="text-xs text-[var(--ink-muted)]">({spot.category})</span></span>
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--accent-ink)]">⭐ {spot.avgRating} ({spot.ratingCount})</span>
                   </li>
                 ))}
               </ul>
@@ -479,21 +479,21 @@ export default function GroupDetails() {
 
           {auditLogs.length > 0 && (
             <section className="card">
-              <h2 className="mb-3 font-black text-brand-900">📜 Activity &amp; Undo Log</h2>
+              <h2 className="font-display mb-3 text-lg font-semibold text-[var(--ink)]">Activity &amp; Undo Log</h2>
               <ul className="space-y-2">
                 {auditLogs.slice(0, 6).map((log) => (
-                  <li key={log.id} className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-3 py-2 text-xs">
+                  <li key={log.id} className="flex items-center justify-between gap-2 rounded-xl bg-[var(--surface-2)] px-3 py-2 text-xs">
                     <div>
-                      <span className="font-black text-slate-800">{log.actor.name}</span>{' '}
-                      <span className="font-semibold text-slate-600">{log.summary}</span>
-                      <span className="ml-2 text-slate-400">{new Date(log.createdAt).toLocaleDateString()}</span>
+                      <span className="font-semibold text-[var(--ink)]">{log.actor.name}</span>{' '}
+                      <span className="font-medium text-[var(--ink-muted)]">{log.summary}</span>
+                      <span className="ml-2 text-[var(--ink-muted)]">{new Date(log.createdAt).toLocaleDateString()}</span>
                     </div>
                     {!log.undoneAt ? (
-                      <button type="button" onClick={() => undoChange(log.id)} className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-extrabold text-brand-700 shadow-sm hover:bg-brand-50">
+                      <button type="button" onClick={() => undoChange(log.id)} className="inline-flex items-center gap-1 rounded-full bg-[var(--surface)] px-2.5 py-1 font-semibold text-[var(--primary)] hover:bg-[var(--primary-soft)]">
                         <RotateCcw className="h-3 w-3" /> Undo
                       </button>
                     ) : (
-                      <span className="font-bold text-slate-400">Undone</span>
+                      <span className="font-semibold text-[var(--ink-muted)]">Undone</span>
                     )}
                   </li>
                 ))}
@@ -504,8 +504,8 @@ export default function GroupDetails() {
       </div>
 
       <Modal open={modal === 'invite'} onClose={() => setModal('')} title="Invite code">
-        <p className="text-sm text-slate-600">Share this code with people you want to invite. It expires in seven days.</p>
-        <code className="mt-4 block break-all rounded-xl bg-brand-50 p-4 text-sm font-bold text-brand-800">{inviteCode}</code>
+        <p className="text-sm text-[var(--ink-muted)]">Share this code with people you want to invite. It expires in seven days.</p>
+        <code className="mt-4 block break-all rounded-xl bg-[var(--surface-2)] p-4 text-sm font-semibold text-[var(--primary-hover)]">{inviteCode}</code>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
@@ -524,13 +524,13 @@ export default function GroupDetails() {
           </button>
         </div>
       </Modal>
-      <Modal open={modal === 'mystery'} onClose={() => setModal('')} title="🎭 Plan a Mystery Meetup">
+      <Modal open={modal === 'mystery'} onClose={() => setModal('')} title="Plan a Mystery Meetup">
         <form onSubmit={createMystery} className="space-y-4">
-          <p className="text-xs font-semibold text-slate-500">MeetMate will secretly pick a spot from your group&apos;s suggestions within budget and reveal it only on meetup day!</p>
+          <p className="text-xs font-medium text-[var(--ink-muted)]">MeetMate will secretly pick a spot from your group&apos;s suggestions within budget and reveal it only on meetup day!</p>
           <FormField id="mys-title" label="Mystery outing name" placeholder="e.g. Secret Friday Hangout" value={mysteryForm.title} onChange={(e) => setMysteryForm({ ...mysteryForm, title: e.target.value })} required />
           <FormField id="mys-date" label="Date and time" type="datetime-local" value={mysteryForm.eventDate} onChange={(e) => setMysteryForm({ ...mysteryForm, eventDate: e.target.value })} required />
           <FormField id="mys-budget" label="Max budget per person (₹, optional)" type="number" min="0" value={mysteryForm.maxBudget} onChange={(e) => setMysteryForm({ ...mysteryForm, maxBudget: e.target.value })} />
-          <button className="btn-primary w-full" disabled={saving}>{saving ? 'Creating...' : 'Create Mystery Meetup 🎭'}</button>
+          <button className="btn-primary w-full" disabled={saving}>{saving ? 'Creating...' : 'Create Mystery Meetup'}</button>
         </form>
       </Modal>
       <Modal open={modal === 'edit'} onClose={() => setModal('')} title="Edit group">
@@ -545,7 +545,7 @@ export default function GroupDetails() {
                   key={item.key}
                   type="button"
                   onClick={() => setEditVibe(item.key)}
-                  className={`rounded-2xl border-2 p-2.5 text-left text-xs font-extrabold transition ${editVibe === item.key ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-brand-100 bg-white text-slate-600'}`}
+                  className={`rounded-xl border p-2.5 text-left text-xs font-semibold transition ${editVibe === item.key ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-hover)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                 >
                   {item.emoji} {item.label}
                 </button>

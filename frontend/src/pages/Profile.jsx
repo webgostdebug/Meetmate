@@ -67,9 +67,9 @@ export default function Profile() {
 
   return (
     <>
-      <PageHeader emoji="😎" title="Profile" subtitle="Manage your account." />
+      <PageHeader title="Profile" subtitle="Manage your account." />
       {status.text && (
-        <p role="status" className={`mb-4 max-w-xl rounded-2xl px-4 py-3 text-sm font-bold ${status.type === 'ok' ? 'bg-mint/60 text-emerald-800' : 'bg-red-50 text-red-700'}`}>{status.text}</p>
+        <p role="status" className={`mb-4 max-w-xl rounded-xl px-4 py-3 text-sm font-medium ${status.type === 'ok' ? 'bg-[var(--primary-soft)] text-[var(--primary)]' : 'bg-[var(--danger-soft)] text-[var(--danger)]'}`}>{status.text}</p>
       )}
       <form onSubmit={(e) => { e.preventDefault(); run({ name, upiId: upiId.trim() || null }, 'Profile saved ✅') }} className="card max-w-xl space-y-4">
         <Avatar name={user.name} size="lg" />
@@ -87,8 +87,8 @@ export default function Profile() {
         className="card mt-5 max-w-xl space-y-4"
       >
         <div>
-          <h2 className="text-lg font-black text-brand-900">🛡️ Budget Comfort & Dealbreakers</h2>
-          <p className="mt-1 text-xs font-semibold text-slate-500">Your max budget stays private—groups only see whether a place fits everyone.</p>
+          <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Budget Comfort &amp; Dealbreakers</h2>
+          <p className="mt-1 text-xs text-[var(--ink-muted)]">Your max budget stays private—groups only see whether a place fits everyone.</p>
         </div>
         <FormField id="pbudget" label="Private comfortable max budget per outing (₹)" type="number" min="0" placeholder="e.g. 800" value={maxBudget} onChange={(e) => setMaxBudget(e.target.value)} />
         <div>
@@ -107,7 +107,7 @@ export default function Profile() {
                   key={key}
                   type="button"
                   onClick={() => setDealbreakers((prev) => (active ? prev.filter((x) => x !== key) : [...prev, key]))}
-                  className={`rounded-full border-2 px-3 py-1.5 text-xs font-extrabold transition ${active ? 'border-brand-500 bg-brand-100 text-brand-900' : 'border-brand-100 bg-white text-slate-600'}`}
+                  className={`rounded-full border px-3 py-1.5 text-xs font-medium transition ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                 >
                   {label}
                 </button>
@@ -119,7 +119,7 @@ export default function Profile() {
       </form>
 
       <form onSubmit={saveLocation} className="card mt-5 max-w-xl space-y-4">
-        <div><h2 className="text-lg font-black text-brand-900">Location sharing</h2><p className="mt-1 text-sm text-slate-500">Your group members can see this location and use it to find a meeting midpoint. Share an approximate city-center location if you prefer.</p></div>
+        <div><h2 className="font-display text-lg font-semibold text-[var(--ink)]">Location sharing</h2><p className="mt-1 text-sm text-[var(--ink-muted)]">Your group members can see this location and use it to find a meeting midpoint. Share an approximate city-center location if you prefer.</p></div>
         <FormField id="profile-city" label="City" value={city} onChange={(e) => setCity(e.target.value)} />
         <div className="grid gap-3 sm:grid-cols-2">
           <FormField id="profile-latitude" label="Latitude" type="number" step="any" value={latitude} onChange={(e) => setLatitude(e.target.value)} />
@@ -134,7 +134,7 @@ export default function Profile() {
       </form>
 
       <form onSubmit={(e) => { e.preventDefault(); run(pw, 'Password changed. Other devices were logged out 🔒', () => setPw({ currentPassword: '', newPassword: '' })) }} className="card mt-5 max-w-xl space-y-4">
-        <h2 className="text-lg font-black text-brand-900">Change password</h2>
+        <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Change password</h2>
         <FormField id="curpw" label="Current password" type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} error={errors.currentPassword} />
         <FormField id="newpw" label="New password" type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} error={errors.newPassword} />
         <button className="btn-secondary">Update password</button>

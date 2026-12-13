@@ -1,12 +1,15 @@
 import { Link } from 'react-router-dom'
+import { MapPin } from 'lucide-react'
 
 export default function Logo({ to = '/', light = false }) {
   return (
-    <Link to={to} className="flex items-center gap-2.5">
-      <span className="flex h-10 w-10 -rotate-6 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-indigo-accent text-xl shadow-md shadow-brand-600/30">
-        📍
+    <Link to={to} className="inline-flex items-center gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] rounded-lg">
+      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-ink)]">
+        <MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />
       </span>
-      <span className={`text-xl font-black tracking-tight ${light ? 'text-white' : 'text-brand-900'}`}>MeetMate</span>
+      <span className={`font-display text-xl font-semibold tracking-tight ${light ? 'text-white' : 'text-[var(--ink)]'}`}>
+        MeetMate
+      </span>
     </Link>
   )
 }

@@ -74,19 +74,19 @@ export default function Groups() {
 
   return (
     <>
-      <PageHeader emoji="👯" title="My groups" subtitle="Private groups you belong to."
+      <PageHeader title="My groups" subtitle="Private groups you belong to."
         action={
           <div className="flex gap-2">
             <button className="btn-secondary" onClick={() => setModal('join')}><KeyRound className="h-4 w-4" /> Join with code</button>
             <button className="btn-primary" onClick={() => setModal('create')}><Plus className="h-4 w-4" /> Create group</button>
           </div>
         } />
-      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
-      {loading ? <p className="text-sm font-bold text-slate-500">Loading groups...</p> : groups.length
+      {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-medium text-[var(--danger)]">{error}</p>}
+      {loading ? <p className="text-sm text-[var(--ink-muted)]">Loading groups...</p> : groups.length
         ? shownGroups.length
           ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{shownGroups.map((g) => <GroupCard key={g.id} group={g} />)}</div>
-          : <div className="card text-sm text-slate-600">No groups match "{search}".</div>
-        : <div className="card text-sm font-semibold text-slate-600">No groups yet. Create one or join with an invite code.</div>}
+          : <div className="card text-sm text-[var(--ink-muted)]">No groups match &quot;{search}&quot;.</div>
+        : <div className="card text-sm text-[var(--ink-muted)]">No groups yet. Create one or join with an invite code.</div>}
 
       <Modal open={modal === 'create'} onClose={() => setModal(null)} title="Create a group">
         <form onSubmit={create} className="space-y-4">
@@ -100,7 +100,7 @@ export default function Groups() {
                   key={item.key}
                   type="button"
                   onClick={() => setVibe(item.key)}
-                  className={`rounded-2xl border-2 p-2.5 text-left text-xs font-extrabold transition ${vibe === item.key ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-brand-100 bg-white text-slate-600 hover:bg-brand-50/40'}`}
+                  className={`rounded-xl border p-2.5 text-left text-xs font-medium transition ${vibe === item.key ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)] hover:bg-[var(--surface-2)]'}`}
                 >
                   <span className="text-base">{item.emoji}</span> {item.label}
                 </button>

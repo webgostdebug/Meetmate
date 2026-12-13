@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { launchConfetti } from '../utils/confetti'
 
-const SLICE_COLORS = ['#14b8a6', '#8b5cf6', '#34d399', '#f59e0b', '#0d9488', '#7c3aed', '#10b981', '#a78bfa']
+const SLICE_COLORS = ['#0F766E', '#F26B3A', '#115E59', '#B8431A', '#57534E', '#15803D', '#B45309', '#3F6258']
 
 function polarToCartesian(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
@@ -92,15 +92,15 @@ export default function SpinWheel({ items, onPick, spinLabel = 'Spin the wheel! 
               </g>
             )
           })}
-          <circle cx="120" cy="120" r="18" fill="#ffffff" stroke="#14b8a6" strokeWidth="4" />
+          <circle cx="120" cy="120" r="18" fill="var(--surface)" stroke="var(--primary)" strokeWidth="4" />
           <text x="120" y="121" textAnchor="middle" dominantBaseline="middle" fontSize="13">✨</text>
         </svg>
       </div>
 
       {winner && (
-        <div className="animate-pop w-full rounded-2xl border-2 border-amber-200 bg-sunny/60 px-4 py-3 text-center">
-          <p className="text-xs font-black uppercase tracking-wider text-amber-800">🎉 Fate has spoken</p>
-          <p className="mt-0.5 text-lg font-black text-slate-900">{winner.label}</p>
+        <div className="animate-pop w-full rounded-xl border border-[var(--line)] bg-[var(--accent-soft)] px-4 py-3 text-center">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-ink)]">Fate has spoken</p>
+          <p className="font-display mt-0.5 text-lg font-semibold text-[var(--ink)]">{winner.label}</p>
         </div>
       )}
 
