@@ -22,13 +22,13 @@ const pin = (emoji, bg, size = 38) =>
 const badgePin = (emoji) =>
   L.divIcon({
     className: '',
-    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(20,184,166,.28);border:2px solid #14b8a6;font-size:13px">${emoji}</div>`,
+    html: `<div style="width:26px;height:26px;border-radius:9999px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(15,118,110,.25);border:2px solid #0F766E;font-size:13px">${emoji}</div>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
   })
 
-const memberIcon = pin('🏠', '#14b8a6')
-const selectedSpotIcon = pin('⭐', '#8b5cf6', 44)
+const memberIcon = pin('🏠', '#0F766E')
+const selectedSpotIcon = pin('⭐', '#F26B3A', 44)
 
 function FitBounds({ points }) {
   const map = useMap()
@@ -235,16 +235,16 @@ export default function MapPage() {
 
   return (
     <>
-      <PageHeader emoji="🗺️" title="Chill & Fun Spots (Equal Distance)" subtitle="Discover real cafés, parks, movies, and arcades at an equal distance from everyone's house."
+      <PageHeader title="Chill & Fun Spots (Equal Distance)" subtitle="Discover real cafés, parks, movies, and arcades at an equal distance from everyone's house."
         action={
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-secondary" onClick={() => setUseOsrm((v) => !v)}>
-              {useOsrm ? '🛣️ Real Road Time' : '📏 Straight-line Est.'}
+              {useOsrm ? 'Real Road Time' : 'Straight-line Est.'}
             </button>
             <button type="button" className="btn-secondary" onClick={() => setShowRings((r) => !r)}>
-              {showRings ? '🫧 Hide rings' : '🫧 Show rings'}
+              {showRings ? 'Hide rings' : 'Show rings'}
             </button>
-            <button className="btn-secondary" onClick={shareLocation}>📡 Use my location</button>
+            <button className="btn-secondary" onClick={shareLocation}>Use my location</button>
           </div>
         } />
 
@@ -256,12 +256,12 @@ export default function MapPage() {
           </select>
         </label>
       )}
-      {geoMsg && <p className="mb-3 text-sm font-bold text-brand-700">{geoMsg}</p>}
-      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
-      {loading ? <p className="text-sm font-bold text-slate-500">Loading groups...</p> : !groups.length
-        ? <p className="card text-sm text-slate-600">Create or join a group to view its shared home locations.</p>
+      {geoMsg && <p className="mb-3 text-sm font-semibold text-[var(--primary)]">{geoMsg}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
+      {loading ? <p className="text-sm font-semibold text-[var(--ink-muted)]">Loading groups...</p> : !groups.length
+        ? <p className="card text-sm text-[var(--ink-muted)]">Create or join a group to view its shared home locations.</p>
         : !allMembers.length && !myPos
-          ? <p className="mb-4 rounded-2xl bg-white p-4 text-sm text-slate-600">No one in this group has shared home coordinates yet. Add yours in Profile or click &quot;Use my location&quot;.</p>
+          ? <p className="mb-4 rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 text-sm text-[var(--ink-muted)]">No one in this group has shared home coordinates yet. Add yours in Profile or click &quot;Use my location&quot;.</p>
           : null}
 
       {/* Search Google + Category Chips + Radius + Fairness Controls */}
@@ -271,7 +271,7 @@ export default function MapPage() {
           onSubmit={(e) => { e.preventDefault(); setSubmittedQuery(searchQuery); setSelectedSpotId('') }}
         >
           <div className="relative flex-1 min-w-[220px]">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--ink-muted)]" />
             <input
               className="input pl-10"
               placeholder="Search Google Places (e.g. rooftop cafe, bowling, park)..."
@@ -287,8 +287,8 @@ export default function MapPage() {
         </form>
 
         {!googleConfigured && (
-          <p className="rounded-2xl bg-sunny/60 px-3 py-2 text-xs font-bold text-amber-950">
-            🔑 To search live Google Places, add <code className="rounded bg-white/80 px-1.5 py-0.5">GOOGLE_MAPS_API_KEY=&quot;your-key&quot;</code> to <code className="rounded bg-white/80 px-1.5 py-0.5">backend/.env</code> and restart the backend.
+          <p className="rounded-xl bg-[var(--warning-soft)] px-3 py-2 text-xs font-medium text-[var(--warning)]">
+            To search live Google Places, add <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">GOOGLE_MAPS_API_KEY=&quot;your-key&quot;</code> to <code className="rounded bg-[var(--surface)] px-1.5 py-0.5">backend/.env</code> and restart the backend.
           </p>
         )}
 
@@ -298,10 +298,10 @@ export default function MapPage() {
               key={cat.key}
               type="button"
               onClick={() => { setCategoryFilter(cat.key); setSelectedSpotId('') }}
-              className={`rounded-full border-2 px-3 py-1.5 text-xs font-extrabold transition ${
+              className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                 categoryFilter === cat.key
-                  ? 'border-brand-600 bg-brand-500 text-white shadow'
-                  : 'border-brand-100 bg-white text-slate-700 hover:bg-brand-50'
+                  ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                  : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-2)]'
               }`}
             >
               {cat.emoji} {cat.label}
@@ -309,10 +309,10 @@ export default function MapPage() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-brand-50 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
           <div className="flex flex-1 items-center gap-3 min-w-[220px]">
-            <span className="text-xs font-black text-brand-800">⚖️ Equal-Distance Focus</span>
-            <input type="range" min="0" max="100" step="10" value={fairness} onChange={(e) => setFairness(Number(e.target.value))} aria-label="Equal distance bias" className="h-2 flex-1 cursor-pointer accent-brand-600" />
+            <span className="text-xs font-semibold text-[var(--primary-ink)]">Equal-Distance Focus</span>
+            <input type="range" min="0" max="100" step="10" value={fairness} onChange={(e) => setFairness(Number(e.target.value))} aria-label="Equal distance bias" className="h-2 flex-1 cursor-pointer accent-[var(--primary)]" />
           </div>
           <div className="flex items-center gap-2">
             <select aria-label="Search radius" className="input w-auto py-1.5 text-xs" value={radiusKm} onChange={(e) => setRadiusKm(Number(e.target.value))}>
@@ -330,7 +330,7 @@ export default function MapPage() {
 
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="sticker-card meetmate-map p-2 lg:col-span-2">
-          <div className="h-[400px] overflow-hidden rounded-3xl sm:h-[520px]" data-testid="map">
+          <div className="h-[400px] overflow-hidden rounded-2xl sm:h-[520px]" data-testid="map">
             <MapContainer center={[13, 78]} zoom={6} scrollWheelZoom className="h-full w-full">
               <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
               <FitBounds points={fitPoints} />
@@ -338,7 +338,7 @@ export default function MapPage() {
                 <Circle
                   center={[fairZoneCenter.lat, fairZoneCenter.lng]}
                   radius={radiusKm * 1000}
-                  pathOptions={{ color: '#14b8a6', weight: 1.5, dashArray: '5 6', fillOpacity: 0.04 }}
+                  pathOptions={{ color: '#0F766E', weight: 1.5, dashArray: '5 6', fillOpacity: 0.04 }}
                 />
               )}
               {activeSpot && people.map((p) => {
@@ -347,7 +347,7 @@ export default function MapPage() {
                 const dist = activeSpot.distances.find((d) => d.id === p.id)?.km ?? 0
                 return (
                   <div key={`arc-${p.id}`}>
-                    <Polyline positions={arc} pathOptions={{ color: '#14b8a6', weight: 3, dashArray: '8 6', opacity: 0.85, className: 'meetmate-arc' }} />
+                    <Polyline positions={arc} pathOptions={{ color: '#0F766E', weight: 3, dashArray: '8 6', opacity: 0.85, className: 'meetmate-arc' }} />
                     <Marker position={midPoint} icon={badgePin(travelEmoji(dist))} interactive={false} />
                   </div>
                 )
@@ -359,7 +359,7 @@ export default function MapPage() {
               ))}
               {combinedSpots.slice(0, 30).map((spot) => {
                 const isSelected = activeSpot?.id === spot.id
-                const icon = isSelected ? selectedSpotIcon : pin(spot.emoji, spot.source === 'group' ? '#0d9488' : '#34d399', 34)
+                const icon = isSelected ? selectedSpotIcon : pin(spot.emoji, spot.source === 'group' ? '#0F766E' : '#115E59', 34)
                 return (
                   <Marker
                     key={spot.id}
@@ -369,7 +369,7 @@ export default function MapPage() {
                   >
                     <Popup>
                       <b>{spot.emoji} {spot.name}</b><br />
-                      {spot.categoryLabel} · ⚖️ {spot.equalityScore}% equal<br />
+                      {spot.categoryLabel} · {spot.equalityScore}% equal<br />
                       Avg {spot.avgKm.toFixed(1)} km from everyone
                     </Popup>
                   </Marker>
@@ -377,15 +377,15 @@ export default function MapPage() {
               })}
             </MapContainer>
           </div>
-          <p className="px-3 py-2 text-xs font-bold text-slate-400">🏠 friend&apos;s house · ⭐ selected chill spot · ☕🎬🌳 real places around the equal-distance zone</p>
+          <p className="px-3 py-2 text-xs font-medium text-[var(--ink-muted)]">🏠 friend&apos;s house · ⭐ selected chill spot · ☕🎬🌳 real places around the equal-distance zone</p>
         </div>
 
         <div className="space-y-5">
           {/* Selected Spot Equal-Distance Breakdown */}
           <section className="sticker-card">
-            <h2 className="mb-2 font-black text-brand-900">⭐ Selected Hangout Spot</h2>
+            <h2 className="font-display mb-2 text-lg font-semibold text-[var(--ink)]">Selected Hangout Spot</h2>
             {!activeSpot ? (
-              <p className="text-sm font-bold text-slate-500">
+              <p className="text-sm font-medium text-[var(--ink-muted)]">
                 {spotsLoading ? 'Finding chill spots equal distance from everyone...' : (spotsNote || 'Select friends with shared locations to discover equal-distance chill spots.')}
               </p>
             ) : (
@@ -393,32 +393,32 @@ export default function MapPage() {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-900">{activeSpot.emoji} {activeSpot.categoryLabel}</span>
+                      <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-ink)]">{activeSpot.emoji} {activeSpot.categoryLabel}</span>
                       {activeSpot.rating != null && (
-                        <span className="rounded-full bg-sunny/80 px-2 py-0.5 text-[11px] font-black text-amber-900">⭐ {activeSpot.rating} ({activeSpot.userRatingCount})</span>
+                        <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">⭐ {activeSpot.rating} ({activeSpot.userRatingCount})</span>
                       )}
                       {activeSpot.openNow != null && (
-                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${activeSpot.openNow ? 'bg-mint text-emerald-950' : 'bg-rose-100 text-rose-800'}`}>
+                        <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${activeSpot.openNow ? 'bg-[var(--success-soft)] text-[var(--success)]' : 'bg-[var(--danger-soft)] text-[var(--danger)]'}`}>
                           {activeSpot.openNow ? 'Open now' : 'Closed'}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1.5 text-lg font-black text-slate-900">{activeSpot.name}</h3>
-                    <p className="text-xs font-semibold text-slate-500">{activeSpot.address}</p>
+                    <h3 className="font-display mt-1.5 text-lg font-semibold text-[var(--ink)]">{activeSpot.name}</h3>
+                    <p className="text-xs font-medium text-[var(--ink-muted)]">{activeSpot.address}</p>
                     {activeSpot.googleMapsUri && (
-                      <a href={activeSpot.googleMapsUri} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-extrabold text-brand-700 hover:underline">
+                      <a href={activeSpot.googleMapsUri} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[var(--primary)] hover:underline">
                         Open in Google Maps <ExternalLink className="h-3 w-3" />
                       </a>
                     )}
                   </div>
-                  <span className="rounded-2xl bg-sunny/80 px-2.5 py-1 text-xs font-black text-amber-900">⚖️ {activeSpot.equalityScore}% fair</span>
+                  <span className="rounded-xl bg-[var(--accent-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--accent-ink)]">{activeSpot.equalityScore}% fair</span>
                 </div>
 
-                <ul className="mt-3 space-y-1.5 border-t border-brand-50 pt-3">
+                <ul className="mt-3 space-y-1.5 border-t border-[var(--line)] pt-3">
                   {activeSpot.distances.map((d) => (
-                    <li key={d.id} className="flex items-center justify-between rounded-xl bg-brand-50/50 px-3 py-1.5 text-xs font-extrabold text-slate-700">
+                    <li key={d.id} className="flex items-center justify-between rounded-xl bg-[var(--surface-2)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)]">
                       <span>🏠 {d.name.split(' ')[0]}</span>
-                      <span>{d.km.toFixed(1)} km · {useOsrm && osrmMap[d.id] ? `🛣️ ${osrmMap[d.id]} min` : `~${fmtHours(roughHours(d.km))}`}</span>
+                      <span>{d.km.toFixed(1)} km · {useOsrm && osrmMap[d.id] ? `${osrmMap[d.id]} min` : `~${fmtHours(roughHours(d.km))}`}</span>
                     </li>
                   ))}
                 </ul>
@@ -440,11 +440,11 @@ export default function MapPage() {
           {/* Ranked Equal-Distance Chill Spots List */}
           <section className="sticker-card">
             <div className="mb-2 flex items-center justify-between">
-              <h2 className="font-black text-brand-900">🎯 Top Equal-Distance Spots</h2>
-              <span className="text-xs font-bold text-slate-400">{combinedSpots.length} found</span>
+              <h2 className="font-display text-lg font-semibold text-[var(--ink)]">Top Equal-Distance Spots</h2>
+              <span className="text-xs font-semibold text-[var(--ink-muted)]">{combinedSpots.length} found</span>
             </div>
-            {spotsLoading && <p className="mb-2 text-xs font-bold text-brand-600">Searching nearby cafés, parks, movies &amp; games...</p>}
-            {spotsNote && !spotsLoading && <p className="mb-2 text-xs font-semibold text-slate-500">{spotsNote}</p>}
+            {spotsLoading && <p className="mb-2 text-xs font-semibold text-[var(--primary)]">Searching nearby cafés, parks, movies &amp; games...</p>}
+            {spotsNote && !spotsLoading && <p className="mb-2 text-xs font-medium text-[var(--ink-muted)]">{spotsNote}</p>}
             <ul className="max-h-60 space-y-2 overflow-y-auto pr-1">
               {combinedSpots.slice(0, 15).map((spot) => {
                 const selected = activeSpot?.id === spot.id
@@ -453,13 +453,13 @@ export default function MapPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedSpotId(spot.id)}
-                      className={`w-full rounded-2xl border-2 p-2.5 text-left transition ${selected ? 'border-brand-500 bg-brand-50' : 'border-brand-50 bg-white hover:bg-brand-50/40'}`}
+                      className={`w-full rounded-xl border p-2.5 text-left transition ${selected ? 'border-[var(--primary)] bg-[var(--primary-soft)]' : 'border-[var(--line)] bg-[var(--surface)] hover:bg-[var(--surface-2)]'}`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-black text-slate-900">{spot.emoji} {spot.name}</span>
-                        <span className="shrink-0 rounded-full bg-mint/70 px-2 py-0.5 text-[10px] font-black text-emerald-950">{spot.equalityScore}% equal</span>
+                        <span className="truncate text-sm font-semibold text-[var(--ink)]">{spot.emoji} {spot.name}</span>
+                        <span className="shrink-0 rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--primary-ink)]">{spot.equalityScore}% equal</span>
                       </div>
-                      <p className="mt-0.5 text-[11px] font-semibold text-slate-500">
+                      <p className="mt-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
                         {spot.categoryLabel} · Avg {spot.avgKm.toFixed(1)} km · Spread {spot.spreadKm.toFixed(1)} km
                       </p>
                     </button>
@@ -471,15 +471,15 @@ export default function MapPage() {
 
           {/* Friend House Toggles */}
           <section className="sticker-card">
-            <h2 className="mb-3 font-black text-brand-900">🏠 Friends&apos; Houses</h2>
-            {!allMembers.length && <p className="text-sm text-slate-500">No member locations shared yet.</p>}
+            <h2 className="font-display mb-3 text-lg font-semibold text-[var(--ink)]">Friends&apos; Houses</h2>
+            {!allMembers.length && <p className="text-sm text-[var(--ink-muted)]">No member locations shared yet.</p>}
             <ul className="space-y-2">
               {allMembers.map((m) => (
                 <li key={m.id}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-2xl p-1.5 hover:bg-brand-50">
-                    <input type="checkbox" className="h-4 w-4 accent-brand-600" checked={included.has(m.id)} onChange={() => toggle(m.id)} />
+                  <label className="flex cursor-pointer items-center gap-3 rounded-xl p-1.5 hover:bg-[var(--surface-2)]">
+                    <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" checked={included.has(m.id)} onChange={() => toggle(m.id)} />
                     <Avatar name={m.name} size="sm" />
-                    <span className="flex-1 text-sm font-extrabold text-slate-800">{m.name}<span className="block text-xs font-bold text-slate-400">{m.city}</span></span>
+                    <span className="flex-1 text-sm font-semibold text-[var(--ink)]">{m.name}<span className="block text-xs font-medium text-[var(--ink-muted)]">{m.city}</span></span>
                   </label>
                 </li>
               ))}

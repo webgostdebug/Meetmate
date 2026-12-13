@@ -160,40 +160,40 @@ export default function Expenses() {
 
   return (
     <>
-      <PageHeader emoji="💸" title={group ? `${group.name} expenses` : 'Expenses'} subtitle="Split evenly, split by receipt items, or spin Treat Roulette."
+      <PageHeader title={group ? `${group.name} expenses` : 'Expenses'} subtitle="Split evenly, split by receipt items, or spin Treat Roulette."
         action={
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className="btn-secondary border-amber-300 bg-sunny/60 text-amber-950 hover:bg-sunny"
+              className="btn-secondary"
               onClick={() => { setPickedHero(null); setRouletteOpen(true) }}
               disabled={!wheelMembers.length}
             >
-              <Sparkles className="h-4 w-4" /> 🎰 Treat Roulette
+              <Sparkles className="h-4 w-4 text-[var(--accent-ink)]" /> Treat Roulette
             </button>
             <button className="btn-primary" onClick={() => setOpen(true)}><Plus className="h-4 w-4" /> Add expense</button>
           </div>
         } />
-      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
 
       {expenses.length ? <div className="space-y-4">{expenses.map((expense) => (
-        <section key={expense.id} className={`sticker-card ${expense.isLuckyDraw ? 'border-amber-300 bg-gradient-to-br from-white to-sunny/30' : ''}`}>
+        <section key={expense.id} className={`sticker-card ${expense.isLuckyDraw ? 'border-[var(--accent)]/40 bg-[var(--accent-soft)]/30' : ''}`}>
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-black text-slate-900">{expense.description}</h2>
-                {expense.isLuckyDraw && <span className="rubber-stamp border-amber-500 bg-sunny text-amber-900">🍩 Treat Hero</span>}
-                {expense.items?.length > 0 && <span className="rounded-full bg-brand-100 px-2.5 py-0.5 text-[11px] font-extrabold text-brand-800">🧾 Itemized</span>}
+                <h2 className="font-display text-base font-semibold text-[var(--ink)]">{expense.description}</h2>
+                {expense.isLuckyDraw && <span className="rubber-stamp border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent-ink)]">🍩 Treat Hero</span>}
+                {expense.items?.length > 0 && <span className="rounded-full bg-[var(--primary-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary-ink)]">Itemized</span>}
               </div>
-              <p className="text-xs font-semibold text-slate-500">
+              <p className="text-xs font-medium text-[var(--ink-muted)]">
                 {expense.isLuckyDraw ? `Treated by ${expense.payer.name}` : `Paid by ${expense.payer.name}`}
                 {expense.outing ? ` · ${expense.outing.title}` : ''} · {new Date(expense.createdAt).toLocaleDateString()}
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-black text-brand-700">₹{expense.amount}</span>
+              <span className="text-lg font-semibold text-[var(--primary)]">₹{expense.amount}</span>
               {expense.payer.id === user.id && (
-                <button type="button" onClick={() => deleteExpense(expense.id)} aria-label={`Delete ${expense.description}`} className="text-slate-400 hover:text-rose-600">
+                <button type="button" onClick={() => deleteExpense(expense.id)} aria-label={`Delete ${expense.description}`} className="text-[var(--ink-muted)] hover:text-[var(--danger)]">
                   <Trash2 className="h-4 w-4" />
                 </button>
               )}
@@ -201,8 +201,8 @@ export default function Expenses() {
           </div>
 
           {expense.items?.length > 0 && (
-            <div className="mt-3 rounded-2xl bg-brand-50/50 p-3">
-              <p className="mb-2 text-xs font-black uppercase tracking-wide text-brand-800">Tap items you ate to split:</p>
+            <div className="mt-3 rounded-xl bg-[var(--surface-2)] p-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-ink)]">Tap items you ate to split:</p>
               <ul className="space-y-1.5">
                 {expense.items.map((item) => {
                   const mine = item.claimedByIds?.includes(user.id)
@@ -210,10 +210,10 @@ export default function Expenses() {
                   return (
                     <li key={item.id} className="flex items-center justify-between gap-2 text-xs">
                       <button type="button" onClick={() => toggleClaimItem(expense.id, item.id)}
-                        className={`rounded-xl border px-2.5 py-1 font-extrabold transition ${mine ? 'border-brand-500 bg-brand-500 text-white' : 'border-slate-200 bg-white text-slate-700'}`}>
+                        className={`rounded-xl border px-2.5 py-1 font-semibold transition ${mine ? 'border-[var(--primary)] bg-[var(--primary)] text-white' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)]'}`}>
                         {mine ? '✓ ' : '+ '}{item.name} · ₹{item.price}
                       </button>
-                      <span className="font-semibold text-slate-500">{names || 'Unclaimed'}</span>
+                      <span className="font-medium text-[var(--ink-muted)]">{names || 'Unclaimed'}</span>
                     </li>
                   )
                 })}
@@ -222,22 +222,22 @@ export default function Expenses() {
           )}
 
           {!expense.isLuckyDraw && (
-            <ul className="mt-4 divide-y divide-slate-100">{expense.shares.map((share) => {
+            <ul className="mt-4 divide-y divide-[var(--line)]">{expense.shares.map((share) => {
               const canPayUpi = !share.settledAt && share.userId === user.id && expense.payer.id !== user.id && expense.payer.upiId
               const upiHref = canPayUpi
                 ? `upi://pay?pa=${encodeURIComponent(expense.payer.upiId)}&pn=${encodeURIComponent(expense.payer.name)}&am=${share.amount}&cu=INR&tn=${encodeURIComponent(expense.description)}`
                 : null
               return (
                 <li key={share.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
-                  <span className="text-slate-700">{share.user.name} owes ₹{share.amount}</span>
+                  <span className="text-[var(--ink)]">{share.user.name} owes ₹{share.amount}</span>
                   <div className="flex items-center gap-2">
                     {upiHref && (
-                      <a href={upiHref} className="rounded-full bg-mint px-3 py-1 text-xs font-extrabold text-emerald-950 hover:opacity-90">
-                        💳 Pay ₹{share.amount} via UPI
+                      <a href={upiHref} className="rounded-full bg-[var(--primary-soft)] px-3 py-1 text-xs font-semibold text-[var(--primary-ink)] hover:opacity-90">
+                        Pay ₹{share.amount} via UPI
                       </a>
                     )}
-                    <button onClick={() => setSettled(expense, share)} className={`text-xs font-bold ${share.settledAt ? 'text-emerald-700' : 'text-brand-700 hover:underline'}`}>
-                      {share.settledAt ? 'Settled ✅ · mark unpaid' : 'Mark settled'}
+                    <button onClick={() => setSettled(expense, share)} className={`text-xs font-semibold ${share.settledAt ? 'text-[var(--success)]' : 'text-[var(--primary)] hover:underline'}`}>
+                      {share.settledAt ? 'Settled · mark unpaid' : 'Mark settled'}
                     </button>
                   </div>
                 </li>
@@ -245,14 +245,14 @@ export default function Expenses() {
             })}</ul>
           )}
         </section>
-      ))}</div> : <div className="card text-sm text-slate-500">No expenses recorded. Add one or spin Treat Roulette!</div>}
+      ))}</div> : <div className="card text-sm text-[var(--ink-muted)]">No expenses recorded. Add one or spin Treat Roulette!</div>}
 
       <Modal open={open} onClose={() => setOpen(false)} title="Add a shared expense">
         <div className="mb-4 flex gap-2">
-          <button type="button" onClick={() => setSplitMode('even')} className={`flex-1 rounded-2xl border-2 py-2 text-xs font-extrabold ${splitMode === 'even' ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-slate-200 text-slate-600'}`}>
-            ⚖️ Even Split
+          <button type="button" onClick={() => setSplitMode('even')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'even' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
+            Even Split
           </button>
-          <button type="button" onClick={() => setSplitMode('itemized')} className={`flex-1 rounded-2xl border-2 py-2 text-xs font-extrabold ${splitMode === 'itemized' ? 'border-brand-500 bg-brand-50 text-brand-900' : 'border-slate-200 text-slate-600'}`}>
+          <button type="button" onClick={() => setSplitMode('itemized')} className={`flex-1 rounded-xl border py-2 text-xs font-semibold ${splitMode === 'itemized' ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] text-[var(--ink-muted)]'}`}>
             <Receipt className="mr-1 inline h-3.5 w-3.5" /> Itemized Receipt
           </button>
         </div>
@@ -271,14 +271,14 @@ export default function Expenses() {
                   <input className="input w-24" type="number" min="1" placeholder="₹" value={item.price}
                     onChange={(e) => setItems((prev) => prev.map((x, i) => (i === idx ? { ...x, price: e.target.value } : x)))} required />
                   {items.length > 1 && (
-                    <button type="button" onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))} className="text-slate-400 hover:text-rose-600" aria-label="Remove item">
+                    <button type="button" onClick={() => setItems((prev) => prev.filter((_, i) => i !== idx))} className="text-[var(--ink-muted)] hover:text-[var(--danger)]" aria-label="Remove item">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   )}
                 </div>
               ))}
-              <button type="button" onClick={() => setItems((prev) => [...prev, { name: '', price: '' }])} className="text-xs font-extrabold text-brand-700 hover:underline">
-                ＋ Add another item
+              <button type="button" onClick={() => setItems((prev) => [...prev, { name: '', price: '' }])} className="text-xs font-semibold text-[var(--primary)] hover:underline">
+                + Add another item
               </button>
             </div>
           )}
@@ -289,9 +289,9 @@ export default function Expenses() {
         </form>
       </Modal>
 
-      <Modal open={rouletteOpen} onClose={() => setRouletteOpen(false)} title="🎰 Treat Roulette">
+      <Modal open={rouletteOpen} onClose={() => setRouletteOpen(false)} title="Treat Roulette">
         <div className="space-y-4">
-          <p className="text-xs font-semibold text-slate-500">Spin to randomly pick one squad member to cover the whole bill &amp; earn the 🍩 Treat Hero award!</p>
+          <p className="text-xs font-medium text-[var(--ink-muted)]">Spin to randomly pick one squad member to cover the whole bill &amp; earn the 🍩 Treat Hero award!</p>
           <div className="grid gap-3 sm:grid-cols-2">
             <FormField id="treat-desc" label="What's the treat?" value={treatForm.description} onChange={(e) => setTreatForm({ ...treatForm, description: e.target.value })} required />
             <FormField id="treat-amt" label="Bill amount (₹)" type="number" min="1" step="1" value={treatForm.amount} onChange={(e) => setTreatForm({ ...treatForm, amount: e.target.value })} required />

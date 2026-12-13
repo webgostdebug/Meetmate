@@ -141,7 +141,6 @@ export default function PollDetails() {
   return (
     <>
       <PageHeader
-        emoji="🗳️"
         title={poll.title}
         subtitle={`Closes ${deadlineLabel} · ${poll.totalVotes} votes`}
         action={
@@ -172,16 +171,16 @@ export default function PollDetails() {
             </button>
             <button
               type="button"
-              className="btn-secondary border-amber-300 bg-sunny/50 text-amber-900 hover:bg-sunny"
+              className="btn-secondary"
               onClick={() => { setWheelMode(hasTie ? 'ties' : 'all'); setWheelOpen(true) }}
             >
-              <Sparkles className="h-4 w-4" /> {hasTie ? 'Break tie with wheel! 🎡' : 'Spin Wheel 🎡'}
+              <Sparkles className="h-4 w-4 text-[var(--accent-ink)]" /> {hasTie ? 'Break tie with wheel' : 'Spin Wheel'}
             </button>
             {canLock && poll.status === 'ACTIVE' && (
               <button className="btn-secondary" disabled={saving} onClick={closePoll}>Close poll</button>
             )}
             {canLock && (
-              <button type="button" className="btn-secondary border-rose-200 text-rose-700 hover:bg-rose-50" disabled={saving} onClick={deletePoll} aria-label="Delete poll">
+              <button type="button" className="btn-secondary border-[var(--danger)]/30 text-[var(--danger)] hover:bg-[var(--danger-soft)]" disabled={saving} onClick={deletePoll} aria-label="Delete poll">
                 <Trash2 className="h-4 w-4" /> Delete
               </button>
             )}
@@ -189,24 +188,24 @@ export default function PollDetails() {
         }
       />
 
-      {nudgeMsg && <p className="mb-4 rounded-2xl bg-brand-100 px-4 py-2.5 text-sm font-extrabold text-brand-900">{nudgeMsg}</p>}
+      {nudgeMsg && <p className="mb-4 rounded-xl bg-[var(--primary-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--primary-ink)]">{nudgeMsg}</p>}
 
-      {error && <p role="alert" className="mb-4 rounded-2xl bg-red-50 px-4 py-3 text-sm font-bold text-red-700">{error}</p>}
+      {error && <p role="alert" className="mb-4 rounded-xl bg-[var(--danger-soft)] px-4 py-3 text-sm font-semibold text-[var(--danger)]">{error}</p>}
 
       {poll.winnerOptionId && (
-        <div className="mb-4 max-w-2xl rounded-3xl border-2 border-amber-300 bg-gradient-to-r from-sunny/70 to-peach/60 px-5 py-4 shadow-sm">
-          <p className="text-xs font-black uppercase tracking-wider text-amber-900">🏆 Official Wheel Winner</p>
-          <p className="mt-0.5 text-lg font-black text-slate-900">
+        <div className="mb-4 max-w-2xl rounded-2xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-5 py-4">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-ink)]">Official Wheel Winner</p>
+          <p className="font-display mt-0.5 text-lg font-semibold text-[var(--ink)]">
             {poll.options.find((o) => o.id === poll.winnerOptionId)?.optionText || 'Selected'}
           </p>
         </div>
       )}
 
       {!closed && (
-        <div className="mb-4 max-w-2xl rounded-2xl border-2 border-brand-100 bg-white/80 px-4 py-2.5 text-xs font-bold text-slate-600">
+        <div className="mb-4 max-w-2xl rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--ink-muted)]">
           {poll.myVetoAvailable
-            ? '🛡️ You have 1 Golden Veto available this month — use it to block a dealbreaker option!'
-            : '⏳ Your Golden Veto is recharging (1 veto allowed every 30 days).'}
+            ? 'You have 1 Golden Veto available this month — use it to block a dealbreaker option.'
+            : 'Your Golden Veto is recharging (1 veto allowed every 30 days).'}
         </div>
       )}
 
@@ -218,20 +217,20 @@ export default function PollDetails() {
           const vetoed = (option.vetoedBy?.length ?? 0) > 0
 
           return (
-            <div key={option.id} className={`rounded-2xl border-2 p-2.5 transition ${isWinner ? 'border-amber-400 bg-sunny/30' : vetoed ? 'border-rose-200 bg-rose-50/40' : 'border-brand-50 bg-brand-50/20'}`}>
+            <div key={option.id} className={`rounded-xl border p-2.5 transition ${isWinner ? 'border-[var(--accent)]/50 bg-[var(--accent-soft)]/50' : vetoed ? 'border-[var(--danger)]/30 bg-[var(--danger-soft)]/40' : 'border-[var(--line)] bg-[var(--surface-2)]/50'}`}>
               <button
                 onClick={() => vote(option.id)}
                 disabled={saving || closed || vetoed}
-                className={`btn-squishy relative w-full justify-between overflow-hidden rounded-xl px-4 py-3 text-left ${active ? 'border-brand-600 bg-brand-50 text-brand-900' : 'border-slate-200 bg-white text-slate-800 hover:border-brand-300'}`}
+                className={`btn-squishy relative w-full justify-between overflow-hidden rounded-xl px-4 py-3 text-left ${active ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--primary)]/50'}`}
               >
-                <span className="absolute inset-y-0 left-0 bg-brand-100/75 transition-all" style={{ width: `${pct}%` }} aria-hidden="true" />
-                <span className="relative flex items-center gap-2 font-extrabold">
-                  {active && <Check className="h-4 w-4 text-brand-700" />}
+                <span className="absolute inset-y-0 left-0 bg-[var(--primary-soft)]/75 transition-all" style={{ width: `${pct}%` }} aria-hidden="true" />
+                <span className="relative flex items-center gap-2 font-semibold">
+                  {active && <Check className="h-4 w-4 text-[var(--primary)]" />}
                   <span className={vetoed ? 'line-through opacity-60' : ''}>{option.optionText}</span>
-                  {isWinner && <span className="rubber-stamp border-amber-500 bg-sunny text-amber-900">🏆 Winner</span>}
-                  {vetoed && <span className="rubber-stamp border-rose-500 bg-rose-100 text-rose-700">🚫 Vetoed</span>}
+                  {isWinner && <span className="rubber-stamp border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent-ink)]">Winner</span>}
+                  {vetoed && <span className="rubber-stamp border-[var(--danger)]/50 bg-[var(--danger-soft)] text-[var(--danger)]">Vetoed</span>}
                 </span>
-                <span className="relative text-xs font-black text-slate-600">{pct}% · {option.votes}</span>
+                <span className="relative text-xs font-semibold text-[var(--ink-muted)]">{pct}% · {option.votes}</span>
               </button>
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1">
@@ -245,7 +244,7 @@ export default function PollDetails() {
                         type="button"
                         onClick={() => react(option.id, emoji)}
                         aria-label={`React ${emoji} to ${option.optionText}`}
-                        className={`rounded-full border px-2 py-0.5 text-xs font-extrabold transition hover:scale-105 ${mine ? 'border-brand-400 bg-brand-100 text-brand-900' : 'border-slate-200 bg-white text-slate-600'}`}
+                        className={`rounded-full border px-2 py-0.5 text-xs font-semibold transition ${mine ? 'border-[var(--primary)] bg-[var(--primary-soft)] text-[var(--primary-ink)]' : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-muted)]'}`}
                       >
                         {emoji}{stat ? ` ${stat.count}` : ''}
                       </button>
@@ -258,7 +257,7 @@ export default function PollDetails() {
                     type="button"
                     disabled={saving}
                     onClick={() => dropVeto(option.id)}
-                    className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-black text-rose-700 hover:bg-rose-100"
+                    className="inline-flex items-center gap-1 rounded-full border border-[var(--danger)]/30 bg-[var(--danger-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--danger)] hover:opacity-90"
                   >
                     <ShieldAlert className="h-3 w-3" /> Golden Veto
                   </button>
@@ -268,37 +267,37 @@ export default function PollDetails() {
           )
         })}
 
-        <p className="text-xs font-semibold text-slate-500">
-          {closed ? 'This poll is closed.' : 'Tap an option to vote, pin sticker reactions, or spin the wheel to settle a deadlock!'}
+        <p className="text-xs font-medium text-[var(--ink-muted)]">
+          {closed ? 'This poll is closed.' : 'Tap an option to vote, pin sticker reactions, or spin the wheel to settle a deadlock.'}
         </p>
       </div>
 
-      <Modal open={wheelOpen} onClose={() => setWheelOpen(false)} title="🎡 Tie-Breaker Spin Wheel">
+      <Modal open={wheelOpen} onClose={() => setWheelOpen(false)} title="Tie-Breaker Spin Wheel">
         <div className="mb-4 flex justify-center gap-2">
           <button
             type="button"
             onClick={() => setWheelMode('ties')}
-            className={`rounded-full px-3 py-1 text-xs font-extrabold ${wheelMode === 'ties' ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700'}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'ties' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'}`}
           >
             Tied / Top options
           </button>
           <button
             type="button"
             onClick={() => setWheelMode('all')}
-            className={`rounded-full px-3 py-1 text-xs font-extrabold ${wheelMode === 'all' ? 'bg-brand-600 text-white' : 'bg-brand-50 text-brand-700'}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ${wheelMode === 'all' ? 'bg-[var(--primary)] text-white' : 'bg-[var(--primary-soft)] text-[var(--primary-ink)]'}`}
           >
             All active options
           </button>
         </div>
         <SpinWheel
           items={wheelItems}
-          spinLabel="Spin the wheel! 🎡"
-          confirmLabel={canLock ? '🏆 Lock as official winner' : undefined}
+          spinLabel="Spin the wheel"
+          confirmLabel={canLock ? 'Lock as official winner' : undefined}
           onConfirm={canLock ? lockWheelWinner : undefined}
           busy={saving}
         />
         {!canLock && (
-          <p className="mt-3 text-center text-xs font-semibold text-slate-500">
+          <p className="mt-3 text-center text-xs font-medium text-[var(--ink-muted)]">
             Practice spin! Only the poll creator can lock the official winner.
           </p>
         )}
